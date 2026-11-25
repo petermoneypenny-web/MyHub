@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Engineering Efficiency Hub</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%2310b981' stroke='%23059669' stroke-width='4'/%3E%3Ctext x='50%25' y='54%25' font-size='62' font-weight='900' font-family='sans-serif' fill='%23ffffff' dominant-baseline='middle' text-anchor='middle'%3E$%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-card: #1e293b;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --card-inner: #0b1120;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+    .sidebar { width: 270px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; flex-shrink: 0; }
+    .brand { padding: 22px 20px; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); color: var(--primary); }
+    .sidebar-nav { list-style: none; padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1; }
+    .nav-btn { width: 100%; text-align: left; padding: 12px 14px; border-radius: 8px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 0.95rem; font-weight: 500; display: flex; align-items: center; gap: 12px; transition: all 0.2s ease; white-space: nowrap; }
+    .nav-btn:hover { background-color: rgba(255, 255, 255, 0.05); color: var(--text-main); }
+    .nav-btn.active { background-color: var(--primary); color: #0f172a; font-weight: 600; }
+
+    .content-area { flex-grow: 1; overflow-y: auto; padding: 36px; display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .tool-pane { width: 100%; max-width: 980px; display: none; }
+    .tool-pane.active { display: block; animation: fadeIn 0.15s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 28px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.25); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .card h2 { font-size: 1.35rem; }
+    .card p.desc { color: var(--text-muted); margin-bottom: 24px; font-size: 0.92rem; line-height: 1.45; }
+
+    .action-btn { width: 100%; padding: 13px; background-color: var(--primary); border: none; border-radius: 8px; color: #0f172a; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: background-color 0.2s; }
+    .action-btn:hover { background-color: var(--primary-hover); }
+    .action-btn:disabled { background-color: var(--border-color); color: var(--text-muted); cursor: not-allowed; }
+
+    .btn-secondary { background: var(--card-inner); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: var(--danger); padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .status-msg { margin-top: 16px; padding: 12px; border-radius: 6px; font-size: 0.9rem; display: none; }
+    .status-msg.error { display: block; background-color: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: var(--danger); }
+    .status-msg.success { display: block; background-color: rgba(34, 197, 94, 0.15); border: 1px solid var(--success); color: var(--success); }
+    .status-msg.info { display: block; background-color: rgba(56, 189, 248, 0.15); border: 1px solid var(--primary); color: var(--primary); }
+
+    .section-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .clear-btn { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; transition: all 0.2s; white-space: nowrap; }
+    .clear-btn:hover { color: var(--text-main); border-color: var(--primary); }
+
+    .table-responsive { width: 100%; overflow-x: auto; margin-top: 14px; -webkit-overflow-scrolling: touch; border-radius: 8px; border: 1px solid var(--border-color); }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 600px; }
+    .data-table th, .data-table td { border: 1px solid var(--border-color); padding: 10px 12px; text-align: left; }
+    .data-table th { background: var(--card-inner); color: var(--text-muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .data-table tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .custom-select, .custom-input {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    /* Snooker League Specific Styles */
+    .snooker-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 20px; overflow-x: auto; }
+    .tab-btn { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; white-space: nowrap; }
+    .tab-btn:hover { color: var(--text-main); border-color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #0f172a; border-color: var(--primary); }
+    
+    .snooker-subpage { display: none; }
+    .snooker-subpage.active { display: block; }
+
+    .player-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .player-item { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+
+    .fixture-card { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .fixture-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .fixture-teams { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 12px; }
+    .score-inputs { display: flex; align-items: center; gap: 8px; }
+    .score-num { width: 44px; text-align: center; padding: 6px 4px; font-weight: bold; }
+    .bonus-pill { background: rgba(34, 197, 94, 0.15); color: var(--success); border: 1px solid var(--success); font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+
+    .breaks-input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+    .break-field-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; display: block; }
+
+    .backup-card { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+
+    /* Centurion Specific Styles */
+    .centurion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .workout-box { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .workout-title { font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .stat-mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-mini { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 8px; text-align: center; }
+    .stat-mini-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px; }
+    .stat-mini-val { font-size: 1.05rem; font-weight: 800; color: var(--text-main); font-family: monospace; }
+
+    .stopwatch-bar { background: rgba(56, 189, 248, 0.05); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stopwatch-time { font-family: monospace; font-size: 1.35rem; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
+
+    .cal-week-row { display: grid; grid-template-columns: 150px repeat(7, 1fr); gap: 6px; margin-bottom: 6px; align-items: stretch; }
+    .cal-header-row { display: grid; grid-template-columns: 150px repeat(7, 1fr); gap: 6px; margin-bottom: 8px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; }
+    .cal-week-status { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; gap: 3px; font-size: 0.75rem; }
+    .cal-week-status.success-week { background: rgba(34, 197, 94, 0.14); border-color: var(--success); }
+    .cal-day-cell { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 6px; min-height: 64px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.75rem; transition: border-color 0.15s; }
+    .cal-day-cell.other-month { opacity: 0.38; }
+    .cal-day-cell.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .cal-day-cell.success-day { background: rgba(34, 197, 94, 0.06); }
+    .cal-pill { display: inline-block; padding: 2px 5px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; font-family: monospace; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-pill.pressups { background: rgba(56, 189, 248, 0.2); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .cal-pill.situps { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; height: 100vh; overflow: hidden; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); }
+      .brand { padding: 12px 16px; font-size: 1rem; }
+      .sidebar-nav { flex-direction: row; overflow-x: auto; padding: 8px 12px; gap: 8px; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+      .nav-btn { padding: 8px 12px; font-size: 0.85rem; }
+      .content-area { padding: 14px 10px; overflow-y: auto; flex-grow: 1; }
+      .card { padding: 16px 14px; border-radius: 10px; }
+      .fixture-top { flex-direction: column; align-items: flex-start; }
+      .score-inputs { width: 100%; justify-content: flex-end; }
+      .breaks-input-row { grid-template-columns: 1fr; gap: 8px; }
+      .centurion-grid { grid-template-columns: 1fr; }
+      .stat-mini-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+      Efficiency Hub
+    </div>
+    <ul class="sidebar-nav">
+      <li><button class="nav-btn active" onclick="switchTool('tool-snooker', this)">Snooker League</button></li>
+      <li><button class="nav-btn" onclick="switchTool('tool-gmaps', this)">GMaps</button></li>
+      <li><button class="nav-btn" onclick="switchTool('tool-centurion', this)">Centurion</button></li>
+    </ul>
+  </aside>
+
+  <main class="content-area">
+
+    <!-- Tool 1: Snooker League -->
+    <section id="tool-snooker" class="tool-pane active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Snooker League Manager</h2>
+            <p class="desc" style="margin-bottom: 0;">6 frames per match &bull; 1 pt per frame won &bull; +2 bonus points for a 6-0 clean sweep.</p>
+          </div>
+        </div>
+
+        <!-- Subpage Navigation Tabs -->
+        <div class="snooker-tabs">
+          <button class="tab-btn active" onclick="switchSnookerTab('tab-standings', this)">League Table</button>
+          <button class="tab-btn" onclick="switchSnookerTab('tab-breaks', this)">Breaks (30+)</button>
+          <button class="tab-btn" onclick="switchSnookerTab('tab-fixtures', this)">Fixtures &amp; Results</button>
+          <button class="tab-btn" onclick="switchSnookerTab('tab-setup', this)">League Setup &amp; Players</button>
+          <button class="tab-btn" onclick="switchSnookerTab('tab-publish', this)">GitHub &amp; Backups</button>
+        </div>
+
+        <!-- Subpage 1: League Table -->
+        <div id="tab-standings" class="snooker-subpage active">
+          <div class="section-title">
+            <span>Current Standings</span>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn-secondary" style="padding: 5px 12px; font-size: 0.8rem;" onclick="publishToGithub()">Publish to GitHub Now</button>
+            </div>
+          </div>
+          <div id="quickPublishStatus" class="status-msg" style="margin-bottom: 14px;"></div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">Pos</th>
+                  <th>Player</th>
+                  <th>P</th>
+                  <th>W</th>
+                  <th>D</th>
+                  <th>L</th>
+                  <th>FW</th>
+                  <th>FL</th>
+                  <th>+/-</th>
+                  <th>BP</th>
+                  <th style="color: var(--primary);">Pts</th>
+                </tr>
+              </thead>
+              <tbody id="standingsTableBody">
+                <tr><td colspan="11" style="text-align: center; color: var(--text-muted);">No league data available. Add players and generate fixtures in setup.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Subpage 2: Breaks (30+) -->
+        <div id="tab-breaks" class="snooker-subpage">
+          <div class="section-title">Breaks Leaderboard (30+)</div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">Pos</th>
+                  <th>Player</th>
+                  <th>High Break</th>
+                  <th>Total 30+</th>
+                  <th>50+</th>
+                  <th>100+</th>
+                  <th>All Breaks</th>
+                </tr>
+              </thead>
+              <tbody id="breaksLeaderboardBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No breaks recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Subpage 3: Fixtures & Results -->
+        <div id="tab-fixtures" class="snooker-subpage">
+          <div class="section-title">
+            <span>Match Schedule &amp; Results</span>
+            <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: normal;">(Total of 6 frames per game &bull; Separate multiple breaks with commas e.g. 37,89,56)</span>
+          </div>
+          <div id="fixturesContainer">
+            <p style="color: var(--text-muted); font-size: 0.88rem;">No fixtures scheduled yet. Visit League Setup to generate the schedule.</p>
+          </div>
+        </div>
+
+        <!-- Subpage 4: League Setup & Players -->
+        <div id="tab-setup" class="snooker-subpage">
+          <div class="section-title">Add / Edit Players</div>
+          <div style="display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;">
+            <input type="text" id="newPlayerName" class="custom-input" placeholder="Player Name..." style="flex-grow: 1; min-width: 200px;">
+            <button class="btn-secondary" onclick="addPlayer()">Add Player</button>
+          </div>
+
+          <ul id="playersList" class="player-list"></ul>
+
+          <div class="section-title" style="margin-top: 30px;">Generate Double Round-Robin Schedule</div>
+          <div style="background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-top: 10px;">
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+              Generating a new schedule creates home and away fixtures so every player faces each opponent twice.
+              <br><strong style="color: var(--warning);">Note:</strong> Generating a new schedule resets any existing match scores and breaks.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="action-btn" style="width: auto; padding: 10px 18px;" onclick="generateFixtures()">Generate Fixtures</button>
+              <button class="btn-danger" onclick="resetAllLeagueData()">Reset Everything</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subpage 5: GitHub Publisher & Backups Settings -->
+        <div id="tab-publish" class="snooker-subpage">
+          <div class="section-title">GitHub Pages &amp; Automatic Backup Settings</div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+            Target Site: <strong style="color: var(--primary);">https://petermoneypenny-web.github.io/DSC/</strong><br>
+            Every upload commits <code>standings.json</code> and archives a backup into <code>backups/</code> (keeping the last 5 uploads).
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 12px; max-width: 540px;">
+            <div>
+              <label style="display:block; font-size:0.75rem; color:var(--text-muted); font-weight:700; margin-bottom:4px;">GITHUB OWNER / USERNAME:</label>
+              <input type="text" id="ghOwner" class="custom-input" value="petermoneypenny-web" style="width: 100%;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.75rem; color:var(--text-muted); font-weight:700; margin-bottom:4px;">REPOSITORY NAME:</label>
+              <input type="text" id="ghRepo" class="custom-input" value="DSC" style="width: 100%;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.75rem; color:var(--text-muted); font-weight:700; margin-bottom:4px;">TARGET BRANCH:</label>
+              <input type="text" id="ghBranch" class="custom-input" value="main" style="width: 100%;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.75rem; color:var(--text-muted); font-weight:700; margin-bottom:4px;">TARGET FILE PATH:</label>
+              <input type="text" id="ghPath" class="custom-input" value="standings.json" style="width: 100%;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.75rem; color:var(--text-muted); font-weight:700; margin-bottom:4px;">PERSONAL ACCESS TOKEN (PAT):</label>
+              <input type="password" id="ghToken" class="custom-input" placeholder="ghp_..." style="width: 100%;">
+              <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; display: block;">Requires <code>repo</code> write permission. Stored securely in your browser's localStorage.</span>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+              <button class="btn-secondary" onclick="saveGithubConfig()">Save Settings</button>
+              <button class="action-btn" id="btnPublishAction" style="width: auto; padding: 8px 20px;" onclick="publishToGithub()">Publish Now (With Backup)</button>
+            </div>
+            <div id="publishStatus" class="status-msg"></div>
+
+            <!-- Restore from GitHub Backups Section -->
+            <div class="section-title" style="margin-top: 26px;">
+              <span>Restore from GitHub Backups (Last 5)</span>
+              <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="fetchGithubBackups()">Refresh Backups</button>
+            </div>
+            <div id="backupsContainer">
+              <p style="color: var(--text-muted); font-size: 0.85rem;">Click "Refresh Backups" to load saved snapshots from GitHub.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Tool 4: GMaps KML Exporter -->
+    <section id="tool-gmaps" class="tool-pane">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>GMaps KML Polygon Exporter</h2>
+            <p class="desc" style="margin-bottom: 0;">Convert British National Grid (OSGB36) X (Eastings) &amp; Y (Northings) coordinates into a Google Earth <code>.kml</code> file.</p>
+          </div>
+          <button class="btn-secondary" style="font-size: 0.8rem;" onclick="loadSampleCoordinates()">Load Sample Coordinates</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; margin-top: 16px;">
+          <div>
+            <label style="display:block; font-size:0.75rem; color:var(--text-muted); font-weight:700; margin-bottom:5px; text-transform:uppercase;">KML Document / Polygon Name:</label>
+            <input type="text" id="kmlDocName" class="custom-input" value="Site Boundary" placeholder="e.g. Site Boundary" style="width: 100%;">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.75rem; color:var(--text-muted); font-weight:700; margin-bottom:5px; text-transform:uppercase;">Export Geometry:</label>
+            <select id="kmlGeometryMode" class="custom-select" style="width: 100%;" onchange="previewCoordinates()">
+              <option value="polygon_and_pins" selected>Polygon + Vertex Pins</option>
+              <option value="polygon_only">Polygon Only (Enclosed Area)</option>
+              <option value="path">Path / LineString + Pins</option>
+              <option value="pins_only">Pins Only (Placemarks)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.75rem; color:var(--text-muted); font-weight:700; margin-bottom:5px; text-transform:uppercase;">Polygon Color &amp; Fill:</label>
+            <select id="kmlColorPreset" class="custom-select" style="width: 100%;">
+              <option value="sky" selected>Sky Blue (40% Fill)</option>
+              <option value="emerald">Emerald Green (40% Fill)</option>
+              <option value="amber">Amber Gold (40% Fill)</option>
+              <option value="crimson">Crimson Red (40% Fill)</option>
+              <option value="outline">Cyan Outline Only (No Fill)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span>Enter Coordinates (One per line)</span>
+          <span style="font-size: 0.76rem; color: var(--text-muted); font-weight: normal; text-transform: none;">Formats: <code>Easting, Northing</code> or <code>Label, Easting, Northing</code> or <code>Easting, Northing, Label</code></span>
+        </div>
+        <textarea id="kmlCoordsInput" class="custom-input" rows="8" style="width: 100%; font-family: 'Courier New', Courier, monospace; font-size: 0.88rem; line-height: 1.5; resize: vertical; margin-bottom: 14px;" placeholder="Corner 1, 325000, 675000&#10;Corner 2, 325500, 675000&#10;Corner 3, 325500, 675500&#10;Corner 4, 325000, 675500" oninput="previewCoordinates()"></textarea>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+          <button class="action-btn" style="flex: 1; min-width: 220px;" onclick="exportKmlFile()">Export .KML for Google Earth</button>
+          <button class="btn-secondary" onclick="clearCoordinates()">Clear</button>
+        </div>
+
+        <div id="kmlStatusMsg" class="status-msg"></div>
+
+        <div class="section-title" style="margin-top: 24px;">
+          <span>Converted Coordinates Preview (WGS84 Lat / Lon)</span>
+          <span id="kmlPointCount" style="font-size: 0.78rem; color: var(--primary);">0 points</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">#</th>
+                <th>Label</th>
+                <th>X (Easting)</th>
+                <th>Y (Northing)</th>
+                <th>Latitude (WGS84)</th>
+                <th>Longitude (WGS84)</th>
+                <th>Quick View</th>
+              </tr>
+            </thead>
+            <tbody id="kmlPreviewBody">
+              <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Enter X (Eastings) and Y (Northings) above to preview converted coordinates.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 3: Centurion Workout Tracker -->
+    <section id="tool-centurion" class="tool-pane">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Centurion Workout Tracker</h2>
+            <p class="desc" style="margin-bottom: 0;">Track completion times separately for <strong>1. Press Ups</strong> &amp; <strong>2. Sit Ups</strong> &bull; Successful Week = both workouts completed &ge; 4 times.</p>
+          </div>
+          <div id="centurionCurrentWeekBadge" class="bonus-pill" style="padding: 6px 12px; font-size: 0.8rem;">
+            This Week: 0/4 Press Ups &bull; 0/4 Sit Ups
+          </div>
+        </div>
+
+        <!-- Side-by-Side Workout Cards: 1. Press Ups & 2. Sit Ups -->
+        <div class="centurion-grid">
+          <!-- 1. Press Ups Card -->
+          <div class="workout-box">
+            <div class="workout-title">
+              <span style="color: var(--primary);">1. Press Ups</span>
+              <span id="pressupsWeekCountBadge" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">This Week: 0 / 4</span>
+            </div>
+
+            <div class="stat-mini-grid">
+              <div class="stat-mini">
+                <span class="stat-mini-label">Fastest</span>
+                <span id="puFastest" class="stat-mini-val" style="color: var(--success);">--:--</span>
+              </div>
+              <div class="stat-mini">
+                <span class="stat-mini-label">Average</span>
+                <span id="puAverage" class="stat-mini-val" style="color: var(--primary);">--:--</span>
+              </div>
+              <div class="stat-mini">
+                <span class="stat-mini-label">Latest</span>
+                <span id="puLatest" class="stat-mini-val">--:--</span>
+              </div>
+              <div class="stat-mini">
+                <span class="stat-mini-label">Total Sessions</span>
+                <span id="puTotal" class="stat-mini-val">0</span>
+              </div>
+            </div>
+
+            <!-- Live Stopwatch -->
+            <div class="stopwatch-bar">
+              <div>
+                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Live Timer</span>
+                <span id="puTimerDisplay" class="stopwatch-time">00:00</span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button id="puTimerStartBtn" class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="toggleCenturionTimer('pressups')">Start</button>
+                <button class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="useCenturionTimer('pressups')">Use Time</button>
+                <button class="clear-btn" onclick="resetCenturionTimer('pressups')">Reset</button>
+              </div>
+            </div>
+
+            <!-- Log Press Ups Form -->
+            <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 115px;">
+                <label class="break-field-label">Date:</label>
+                <input type="date" id="puDate" class="custom-input" style="width: 100%;">
+              </div>
+              <div style="width: 72px;">
+                <label class="break-field-label">Mins:</label>
+                <input type="number" id="puMins" min="0" max="120" class="custom-input" placeholder="MM" style="width: 100%; text-align: center;">
+              </div>
+              <div style="width: 72px;">
+                <label class="break-field-label">Secs:</label>
+                <input type="number" id="puSecs" min="0" max="59" class="custom-input" placeholder="SS" style="width: 100%; text-align: center;">
+              </div>
+              <button class="action-btn" style="width: auto; padding: 8px 14px; font-size: 0.85rem;" onclick="logCenturionWorkout('pressups')">Log Press Ups</button>
+            </div>
+          </div>
+
+          <!-- 2. Sit Ups Card -->
+          <div class="workout-box">
+            <div class="workout-title">
+              <span style="color: var(--warning);">2. Sit Ups</span>
+              <span id="situpsWeekCountBadge" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">This Week: 0 / 4</span>
+            </div>
+
+            <div class="stat-mini-grid">
+              <div class="stat-mini">
+                <span class="stat-mini-label">Fastest</span>
+                <span id="suFastest" class="stat-mini-val" style="color: var(--success);">--:--</span>
+              </div>
+              <div class="stat-mini">
+                <span class="stat-mini-label">Average</span>
+                <span id="suAverage" class="stat-mini-val" style="color: var(--warning);">--:--</span>
+              </div>
+              <div class="stat-mini">
+                <span class="stat-mini-label">Latest</span>
+                <span id="suLatest" class="stat-mini-val">--:--</span>
+              </div>
+              <div class="stat-mini">
+                <span class="stat-mini-label">Total Sessions</span>
+                <span id="suTotal" class="stat-mini-val">0</span>
+              </div>
+            </div>
+
+            <!-- Live Stopwatch -->
+            <div class="stopwatch-bar" style="background: rgba(245, 158, 11, 0.05); border-color: rgba(245, 158, 11, 0.25);">
+              <div>
+                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Live Timer</span>
+                <span id="suTimerDisplay" class="stopwatch-time" style="color: var(--warning);">00:00</span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button id="suTimerStartBtn" class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="toggleCenturionTimer('situps')">Start</button>
+                <button class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="useCenturionTimer('situps')">Use Time</button>
+                <button class="clear-btn" onclick="resetCenturionTimer('situps')">Reset</button>
+              </div>
+            </div>
+
+            <!-- Log Sit Ups Form -->
+            <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 115px;">
+                <label class="break-field-label">Date:</label>
+                <input type="date" id="suDate" class="custom-input" style="width: 100%;">
+              </div>
+              <div style="width: 72px;">
+                <label class="break-field-label">Mins:</label>
+                <input type="number" id="suMins" min="0" max="120" class="custom-input" placeholder="MM" style="width: 100%; text-align: center;">
+              </div>
+              <div style="width: 72px;">
+                <label class="break-field-label">Secs:</label>
+                <input type="number" id="suSecs" min="0" max="59" class="custom-input" placeholder="SS" style="width: 100%; text-align: center;">
+              </div>
+              <button class="action-btn" style="width: auto; padding: 8px 14px; font-size: 0.85rem; background: var(--warning);" onclick="logCenturionWorkout('situps')">Log Sit Ups</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar View for Successful Weeks -->
+        <div class="section-title" style="margin-top: 10px;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span>Weekly Success Calendar</span>
+            <span id="centurionTotalSuccessWeeks" style="font-size: 0.76rem; color: var(--success); font-weight: 700;">0 Successful Weeks</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="changeCenturionMonth(-1)">&larr; Prev</button>
+            <span id="centurionCalendarTitle" style="font-size: 0.9rem; font-weight: 700; color: var(--text-main); min-width: 130px; text-align: center;">Month Year</span>
+            <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="changeCenturionMonth(1)">Next &rarr;</button>
+            <button class="clear-btn" onclick="changeCenturionMonth(0)">Today</button>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto; padding-bottom: 6px;">
+          <div style="min-width: 720px;">
+            <div class="cal-header-row">
+              <div style="text-align: left; padding-left: 4px;">Week Target (4+ Each)</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+              <div>Sun</div>
+            </div>
+            <div id="centurionCalendarGrid"></div>
+          </div>
+        </div>
+
+        <!-- Workout History Table -->
+        <div class="section-title" style="margin-top: 26px;">
+          <span>Workout Session History</span>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <select id="centurionHistoryFilter" class="custom-select" style="padding: 4px 8px; font-size: 0.78rem;" onchange="renderCenturionHistory()">
+              <option value="all">All Workouts</option>
+              <option value="pressups">1. Press Ups Only</option>
+              <option value="situps">2. Sit Ups Only</option>
+            </select>
+            <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="exportCenturionJson()">Export Backup (.json)</button>
+            <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="document.getElementById('centurionImportFile').click()">Import Backup</button>
+            <input type="file" id="centurionImportFile" accept=".json" style="display: none;" onchange="importCenturionJson(this)">
+            <button class="btn-danger" style="padding: 4px 10px; font-size: 0.75rem;" onclick="clearAllCenturionLogs()">Reset All</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Workout</th>
+                <th>Completion Time</th>
+                <th>Vs Average</th>
+                <th style="width: 90px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="centurionHistoryBody">
+              <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No workout sessions logged yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function switchTool(toolId, btn) {
+      document.querySelectorAll('.tool-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(toolId).classList.add('active');
+      btn.classList.add('active');
+
+      if (toolId === 'tool-snooker') {
+        renderAllSnooker();
+      } else if (toolId === 'tool-gmaps') {
+        previewCoordinates();
+      } else if (toolId === 'tool-centurion') {
+        renderAllCenturion();
+      }
+    }
+
+    // --- Tool 1: Snooker League Engine ---
+    let snookerPlayers = JSON.parse(localStorage.getItem('snooker_players') || '["Player 1", "Player 2", "Player 3", "Player 4"]');
+    let snookerFixtures = JSON.parse(localStorage.getItem('snooker_fixtures') || '[]');
+
+    function saveSnookerData() {
+      localStorage.setItem('snooker_players', JSON.stringify(snookerPlayers));
+      localStorage.setItem('snooker_fixtures', JSON.stringify(snookerFixtures));
+    }
+
+    function switchSnookerTab(tabId, btn) {
+      document.querySelectorAll('.snooker-subpage').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      if (tabId === 'tab-standings') renderStandings();
+      if (tabId === 'tab-breaks') renderBreaksLeaderboard();
+      if (tabId === 'tab-fixtures') renderFixtures();
+      if (tabId === 'tab-setup') renderPlayersList();
+      if (tabId === 'tab-publish') {
+        loadGithubConfig();
+        fetchGithubBackups();
+      }
+    }
+
+    function addPlayer() {
+      const input = document.getElementById('newPlayerName');
+      const name = input.value.trim();
+      if (!name) return;
+      if (snookerPlayers.includes(name)) {
+        alert('Player already exists.');
+        return;
+      }
+      snookerPlayers.push(name);
+      saveSnookerData();
+      input.value = '';
+      renderPlayersList();
+    }
+
+    function editPlayer(idx) {
+      const current = snookerPlayers[idx];
+      const newName = prompt('Edit player name:', current);
+      if (!newName || !newName.trim() || newName.trim() === current) return;
+      const clean = newName.trim();
+      
+      snookerFixtures.forEach(f => {
+        if (f.home === current) f.home = clean;
+        if (f.away === current) f.away = clean;
+      });
+      snookerPlayers[idx] = clean;
+      saveSnookerData();
+      renderPlayersList();
+      renderStandings();
+      renderBreaksLeaderboard();
+    }
+
+    function removePlayer(idx) {
+      const name = snookerPlayers[idx];
+      if (!confirm(`Remove player "${name}"? Existing fixtures with this player will be cleared.`)) return;
+      snookerPlayers.splice(idx, 1);
+      snookerFixtures = snookerFixtures.filter(f => f.home !== name && f.away !== name);
+      saveSnookerData();
+      renderPlayersList();
+      renderStandings();
+      renderBreaksLeaderboard();
+      renderFixtures();
+    }
+
+    function renderPlayersList() {
+      const ul = document.getElementById('playersList');
+      ul.innerHTML = '';
+      if (snookerPlayers.length === 0) {
+        ul.innerHTML = '<li style="color:var(--text-muted); font-size:0.85rem;">No players added yet.</li>';
+        return;
+      }
+      snookerPlayers.forEach((p, idx) => {
+        const li = document.createElement('li');
+        li.className = 'player-item';
+        li.innerHTML = `
+          <span style="font-weight:600;">${p}</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="editPlayer(${idx})">Edit</button>
+            <button class="btn-danger" onclick="removePlayer(${idx})">Remove</button>
+          </div>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function generateFixtures() {
+      if (snookerPlayers.length < 2) {
+        alert('You need at least 2 players to generate a league schedule.');
+        return;
+      }
+      if (snookerFixtures.length > 0 && !confirm('Generating new fixtures will reset all match scores and breaks. Continue?')) {
+        return;
+      }
+
+      snookerFixtures = [];
+      
+      for (let i = 0; i < snookerPlayers.length; i++) {
+        for (let j = i + 1; j < snookerPlayers.length; j++) {
+          snookerFixtures.push({
+            id: 'F' + (snookerFixtures.length + 1),
+            leg: 1,
+            date: '',
+            home: snookerPlayers[i],
+            away: snookerPlayers[j],
+            homeScore: null,
+            awayScore: null,
+            homeBreaks: '',
+            awayBreaks: ''
+          });
+        }
+      }
+
+      for (let i = 0; i < snookerPlayers.length; i++) {
+        for (let j = i + 1; j < snookerPlayers.length; j++) {
+          snookerFixtures.push({
+            id: 'F' + (snookerFixtures.length + 1),
+            leg: 2,
+            date: '',
+            home: snookerPlayers[j],
+            away: snookerPlayers[i],
+            homeScore: null,
+            awayScore: null,
+            homeBreaks: '',
+            awayBreaks: ''
+          });
+        }
+      }
+
+      saveSnookerData();
+      alert(`Generated ${snookerFixtures.length} matches (each player plays each other twice).`);
+      renderFixtures();
+      renderStandings();
+      renderBreaksLeaderboard();
+    }
+
+    function parseBreaks(str) {
+      if (!str) return [];
+      return str.split(',')
+        .map(b => parseInt(b.trim(), 10))
+        .filter(n => !isNaN(n) && n >= 30);
+    }
+
+    function updateFixture(fixtureId) {
+      const f = snookerFixtures.find(item => item.id === fixtureId);
+      if (!f) return;
+
+      const dateVal = document.getElementById(`d_${fixtureId}`).value;
+      const hVal = parseInt(document.getElementById(`h_${fixtureId}`).value, 10);
+      const aVal = parseInt(document.getElementById(`a_${fixtureId}`).value, 10);
+      const hBreaksVal = document.getElementById(`hb_${fixtureId}`).value.trim();
+      const aBreaksVal = document.getElementById(`ab_${fixtureId}`).value.trim();
+
+      f.date = dateVal;
+      f.homeBreaks = hBreaksVal;
+      f.awayBreaks = aBreaksVal;
+
+      if (isNaN(hVal) || isNaN(aVal)) {
+        f.homeScore = null;
+        f.awayScore = null;
+      } else {
+        if (hVal < 0 || aVal < 0 || (hVal + aVal !== 6)) {
+          alert('Invalid score. Every match consists of 6 total frames (e.g. 6-0, 5-1, 4-2, 3-3).');
+          document.getElementById(`h_${fixtureId}`).value = f.homeScore !== null ? f.homeScore : '';
+          document.getElementById(`a_${fixtureId}`).value = f.awayScore !== null ? f.awayScore : '';
+          return;
+        }
+        f.homeScore = hVal;
+        f.awayScore = aVal;
+      }
+
+      saveSnookerData();
+      renderStandings();
+      renderBreaksLeaderboard();
+      renderFixtures();
+    }
+
+    function renderFixtures() {
+      const container = document.getElementById('fixturesContainer');
+      container.innerHTML = '';
+
+      if (snookerFixtures.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.88rem;">No fixtures scheduled yet. Visit League Setup to generate the schedule.</p>';
+        return;
+      }
+
+      snookerFixtures.forEach((f, idx) => {
+        const isCompleted = f.homeScore !== null && f.awayScore !== null;
+        const isSweep = isCompleted && (f.homeScore === 6 || f.awayScore === 6);
+
+        const card = document.createElement('div');
+        card.className = 'fixture-card';
+
+        card.innerHTML = `
+          <div class="fixture-top">
+            <div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">
+                Match ${idx + 1} &bull; Leg ${f.leg}
+                ${isSweep ? '<span class="bonus-pill" style="margin-left:8px;">6-0 CLEAN SWEEP (+2 BONUS PTS)</span>' : ''}
+              </div>
+              <div class="fixture-teams">
+                <span style="color:${f.homeScore > f.awayScore ? 'var(--primary)' : 'inherit'}; font-weight:${f.homeScore > f.awayScore ? '700' : '500'};">${f.home}</span>
+                <span style="color:var(--text-muted); font-weight:normal; font-size:0.85rem;">vs</span>
+                <span style="color:${f.awayScore > f.homeScore ? 'var(--primary)' : 'inherit'}; font-weight:${f.awayScore > f.homeScore ? '700' : '500'};">${f.away}</span>
+              </div>
+            </div>
+            <div class="score-inputs">
+              <input type="date" class="custom-input" id="d_${f.id}" value="${f.date || ''}" style="padding: 5px 8px; font-size: 0.8rem;">
+              <input type="number" min="0" max="6" class="custom-input score-num" id="h_${f.id}" value="${f.homeScore !== null ? f.homeScore : ''}" placeholder="H">
+              <span style="color:var(--text-muted); font-weight:bold;">:</span>
+              <input type="number" min="0" max="6" class="custom-input score-num" id="a_${f.id}" value="${f.awayScore !== null ? f.awayScore : ''}" placeholder="A">
+              <button class="btn-secondary" style="padding:6px 12px; font-size:0.78rem;" onclick="updateFixture('${f.id}')">Save</button>
+            </div>
+          </div>
+
+          <div class="breaks-input-row">
+            <div>
+              <label class="break-field-label">${f.home} 30+ Breaks:</label>
+              <input type="text" class="custom-input" id="hb_${f.id}" value="${f.homeBreaks || ''}" placeholder="e.g. 37, 89, 56" style="width: 100%; font-size:0.82rem;">
+            </div>
+            <div>
+              <label class="break-field-label">${f.away} 30+ Breaks:</label>
+              <input type="text" class="custom-input" id="ab_${f.id}" value="${f.awayBreaks || ''}" placeholder="e.g. 42, 65" style="width: 100%; font-size:0.82rem;">
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function calculateStandings() {
+      const stats = {};
+      snookerPlayers.forEach(p => {
+        stats[p] = { played: 0, won: 0, drawn: 0, lost: 0, fw: 0, fl: 0, bonus: 0, points: 0 };
+      });
+
+      snookerFixtures.forEach(f => {
+        if (f.homeScore !== null && f.awayScore !== null && stats[f.home] && stats[f.away]) {
+          const h = stats[f.home];
+          const a = stats[f.away];
+
+          h.played++;
+          a.played++;
+
+          h.fw += f.homeScore;
+          h.fl += f.awayScore;
+          a.fw += f.awayScore;
+          a.fl += f.homeScore;
+
+          h.points += f.homeScore;
+          a.points += f.awayScore;
+
+          if (f.homeScore > f.awayScore) {
+            h.won++;
+            a.lost++;
+            if (f.homeScore === 6) {
+              h.bonus += 2;
+              h.points += 2;
+            }
+          } else if (f.awayScore > f.homeScore) {
+            a.won++;
+            h.lost++;
+            if (f.awayScore === 6) {
+              a.bonus += 2;
+              a.points += 2;
+            }
+          } else {
+            h.drawn++;
+            a.drawn++;
+          }
+        }
+      });
+
+      return Object.keys(stats).map(name => ({ name, ...stats[name] }))
+        .sort((x, y) => {
+          if (y.points !== x.points) return y.points - x.points;
+          const diffX = x.fw - x.fl;
+          const diffY = y.fw - y.fl;
+          if (diffY !== diffX) return diffY - diffX;
+          return y.fw - x.fw;
+        });
+    }
+
+    function calculateBreaks() {
+      const data = {};
+      snookerPlayers.forEach(p => {
+        data[p] = { player: p, high: 0, total30: 0, total50: 0, total100: 0, list: [] };
+      });
+
+      snookerFixtures.forEach(f => {
+        if (data[f.home]) {
+          const hList = parseBreaks(f.homeBreaks);
+          hList.forEach(b => {
+            data[f.home].list.push(b);
+            if (b > data[f.home].high) data[f.home].high = b;
+            data[f.home].total30++;
+            if (b >= 100) data[f.home].total100++;
+            else if (b >= 50) data[f.home].total50++;
+          });
+        }
+        if (data[f.away]) {
+          const aList = parseBreaks(f.awayBreaks);
+          aList.forEach(b => {
+            data[f.away].list.push(b);
+            if (b > data[f.away].high) data[f.away].high = b;
+            data[f.away].total30++;
+            if (b >= 100) data[f.away].total100++;
+            else if (b >= 50) data[f.away].total50++;
+          });
+        }
+      });
+
+      Object.keys(data).forEach(p => {
+        data[p].list.sort((a, b) => b - a);
+      });
+
+      return Object.values(data).sort((a, b) => {
+        if (b.high !== a.high) return b.high - a.high;
+        if (b.total100 !== a.total100) return b.total100 - a.total100;
+        if (b.total50 !== a.total50) return b.total50 - a.total50;
+        return b.total30 - a.total30;
+      });
+    }
+
+    function renderBreaksLeaderboard() {
+      const breaksData = calculateBreaks();
+      const tbody = document.getElementById('breaksLeaderboardBody');
+      tbody.innerHTML = '';
+
+      if (breaksData.length === 0 || breaksData.every(p => p.list.length === 0)) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No 30+ breaks recorded yet.</td></tr>';
+        return;
+      }
+
+      breaksData.forEach((p, idx) => {
+        const breakPills = p.list.length > 0 
+          ? p.list.map(b => `<span style="display:inline-block; margin:2px; padding:2px 6px; border-radius:4px; font-weight:700; font-size:0.75rem; background:${b >= 100 ? 'rgba(239,68,68,0.2)' : b >= 50 ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'}; color:${b >= 100 ? 'var(--danger)' : b >= 50 ? 'var(--primary)' : 'var(--text-main)'}; border:1px solid ${b >= 100 ? 'var(--danger)' : b >= 50 ? 'var(--primary)' : 'var(--border-color)'};">${b}</span>`).join('')
+          : '<span style="color:var(--text-muted);">None</span>';
+
+        tbody.innerHTML += `
+          <tr>
+            <td style="font-weight:700; color:var(--text-muted);">${idx + 1}</td>
+            <td style="font-weight:600; color:var(--primary);">${p.player}</td>
+            <td style="font-weight:700; font-size:1.05rem; color:${p.high >= 100 ? 'var(--danger)' : p.high >= 50 ? 'var(--primary)' : 'var(--text-main)'};">${p.high || '--'}</td>
+            <td>${p.total30}</td>
+            <td>${p.total50}</td>
+            <td>${p.total100}</td>
+            <td style="max-width: 320px;">${breakPills}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderStandings() {
+      const sorted = calculateStandings();
+      const tbody = document.getElementById('standingsTableBody');
+      tbody.innerHTML = '';
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">No players in league yet.</td></tr>';
+        return;
+      }
+
+      sorted.forEach((p, idx) => {
+        const diff = p.fw - p.fl;
+        const diffDisplay = diff > 0 ? `+${diff}` : diff;
+        tbody.innerHTML += `
+          <tr>
+            <td style="font-weight:700; color:var(--text-muted);">${idx + 1}</td>
+            <td style="font-weight:600; color:var(--primary);">${p.name}</td>
+            <td>${p.played}</td>
+            <td>${p.won}</td>
+            <td>${p.drawn}</td>
+            <td>${p.lost}</td>
+            <td>${p.fw}</td>
+            <td>${p.fl}</td>
+            <td style="color:${diff > 0 ? 'var(--success)' : diff < 0 ? 'var(--danger)' : 'inherit'}; font-weight:600;">${diffDisplay}</td>
+            <td><span class="badge-pill" style="background:rgba(255,255,255,0.05);">${p.bonus}</span></td>
+            <td style="font-weight:700; font-size:1.05rem; color:var(--primary);">${p.points}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function resetAllLeagueData() {
+      if (!confirm('Are you sure you want to reset all players, fixtures, and scores?')) return;
+      localStorage.removeItem('snooker_players');
+      localStorage.removeItem('snooker_fixtures');
+      snookerPlayers = ["Player 1", "Player 2", "Player 3", "Player 4"];
+      snookerFixtures = [];
+      saveSnookerData();
+      renderAllSnooker();
+    }
+
+    // --- GitHub & 5-Snapshot Backup Engine ---
+    function getGithubConfig() {
+      const saved = JSON.parse(localStorage.getItem('snooker_github_cfg') || '{}');
+      return {
+        owner: saved.owner || 'petermoneypenny-web',
+        repo: saved.repo || 'DSC',
+        branch: saved.branch || 'main',
+        path: saved.path || 'standings.json',
+        token: saved.token || ''
+      };
+    }
+
+    function saveGithubConfig() {
+      const config = {
+        owner: document.getElementById('ghOwner').value.trim() || 'petermoneypenny-web',
+        repo: document.getElementById('ghRepo').value.trim() || 'DSC',
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        path: document.getElementById('ghPath').value.trim() || 'standings.json',
+        token: document.getElementById('ghToken').value.trim()
+      };
+      localStorage.setItem('snooker_github_cfg', JSON.stringify(config));
+      alert('GitHub configuration saved!');
+    }
+
+    function loadGithubConfig() {
+      const cfg = getGithubConfig();
+      document.getElementById('ghOwner').value = cfg.owner;
+      document.getElementById('ghRepo').value = cfg.repo;
+      document.getElementById('ghBranch').value = cfg.branch;
+      document.getElementById('ghPath').value = cfg.path;
+      document.getElementById('ghToken').value = cfg.token;
+    }
+
+    async function ghGetFileSha(url, token) {
+      try {
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github.v3+json' }
+        });
+        if (res.ok) {
+          const d = await res.json();
+          return d.sha;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function ghPutFile(url, token, branch, message, contentString) {
+      const sha = await ghGetFileSha(url, token);
+      const contentBase64 = btoa(unescape(encodeURIComponent(contentString)));
+      const body = { message, content: contentBase64, branch };
+      if (sha) body.sha = sha;
+
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || 'GitHub commit failed');
+      }
+      return res.json();
+    }
+
+    async function ghDeleteFile(url, token, branch, message) {
+      const sha = await ghGetFileSha(url, token);
+      if (!sha) return;
+      await fetch(url, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message, sha, branch })
+      });
+    }
+
+    async function publishToGithub() {
+      const cfg = getGithubConfig();
+      const statusDiv = document.getElementById('quickPublishStatus');
+      const settingsStatus = document.getElementById('publishStatus');
+
+      const setStatus = (msg, type) => {
+        if (statusDiv) {
+          statusDiv.className = `status-msg ${type}`;
+          statusDiv.style.display = 'block';
+          statusDiv.textContent = msg;
+        }
+        if (settingsStatus) {
+          settingsStatus.className = `status-msg ${type}`;
+          settingsStatus.style.display = 'block';
+          settingsStatus.textContent = msg;
+        }
+      };
+
+      if (!cfg.token) {
+        alert('Please enter your GitHub Personal Access Token (PAT) in the "GitHub & Backups" tab first.');
+        switchSnookerTab('tab-publish', document.querySelectorAll('.tab-btn')[4]);
+        return;
+      }
+
+      setStatus('Step 1/3: Committing standings.json to GitHub...', 'info');
+
+      try {
+        const timestamp = new Date().toISOString();
+        const payloadData = {
+          updatedAt: timestamp,
+          standings: calculateStandings(),
+          breaks: calculateBreaks(),
+          fixtures: snookerFixtures,
+          rawPlayers: snookerPlayers
+        };
+
+        const jsonString = JSON.stringify(payloadData, null, 2);
+
+        // 1. Commit main standings.json
+        const mainUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
+        await ghPutFile(mainUrl, cfg.token, cfg.branch, `Update standings [${new Date().toLocaleDateString()}]`, jsonString);
+
+        // 2. Commit timestamped snapshot
+        setStatus('Step 2/3: Archiving snapshot to backups/...', 'info');
+        const snapFileName = `snapshot_${timestamp.replace(/[:.]/g, '-')}.json`;
+        const snapPath = `backups/${snapFileName}`;
+        const snapUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${snapPath}`;
+        await ghPutFile(snapUrl, cfg.token, cfg.branch, `Add backup snapshot: ${snapFileName}`, jsonString);
+
+        // 3. Update backups.json index & prune to last 5
+        setStatus('Step 3/3: Maintaining last 5 backups...', 'info');
+        const indexUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/backups/backups.json`;
+        let backupIndex = [];
+        try {
+          const indexRes = await fetch(indexUrl, {
+            headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github.v3+json' }
+          });
+          if (indexRes.ok) {
+            const indexJson = await indexRes.json();
+            const decoded = decodeURIComponent(escape(atob(indexJson.content)));
+            backupIndex = JSON.parse(decoded);
+          }
+        } catch (e) {}
+
+        // Prepend current snapshot
+        backupIndex.unshift({
+          filename: snapFileName,
+          path: snapPath,
+          timestamp: timestamp,
+          playersCount: snookerPlayers.length,
+          fixturesCount: snookerFixtures.length
+        });
+
+        // Prune older than 5
+        while (backupIndex.length > 5) {
+          const toDelete = backupIndex.pop();
+          const delUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${toDelete.path}`;
+          try {
+            await ghDeleteFile(delUrl, cfg.token, cfg.branch, `Prune old backup: ${toDelete.filename}`);
+          } catch (e) {}
+        }
+
+        // Commit updated backup index
+        await ghPutFile(indexUrl, cfg.token, cfg.branch, `Update backup index (${backupIndex.length} snapshots)`, JSON.stringify(backupIndex, null, 2));
+
+        setStatus(`Published & Backed up successfully! (Retaining last 5 snapshots)`, 'success');
+        fetchGithubBackups();
+
+        setTimeout(() => {
+          if (statusDiv) statusDiv.style.display = 'none';
+        }, 5000);
+      } catch (err) {
+        setStatus(`Publish / Backup failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function fetchGithubBackups() {
+      const cfg = getGithubConfig();
+      const container = document.getElementById('backupsContainer');
+      if (!cfg.token) {
+        container.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Add your GitHub Token above to view backups.</p>';
+        return;
+      }
+
+      container.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">Checking GitHub for backups...</p>';
+
+      try {
+        const indexUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/backups/backups.json?nocache=${Date.now()}`;
+        const res = await fetch(indexUrl, {
+          headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github.v3+json' }
+        });
+
+        if (!res.ok) {
+          container.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">No backups found on GitHub yet. Make a publish to create the first backup.</p>';
+          return;
+        }
+
+        const data = await res.json();
+        const backups = JSON.parse(decodeURIComponent(escape(atob(data.content))));
+
+        if (!backups || backups.length === 0) {
+          container.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">No backups in index.</p>';
+          return;
+        }
+
+        container.innerHTML = '';
+        backups.forEach((b, idx) => {
+          const d = new Date(b.timestamp);
+          const timeFormatted = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const card = document.createElement('div');
+          card.className = 'backup-card';
+          card.innerHTML = `
+            <div>
+              <div style="font-weight:700; font-size:0.88rem; color:var(--primary);">Backup #${idx + 1} &bull; ${timeFormatted}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">
+                File: <code>${b.filename}</code> &bull; ${b.playersCount || '?'} Players &bull; ${b.fixturesCount || '?'} Matches
+              </div>
+            </div>
+            <button class="btn-secondary" style="padding:5px 12px; font-size:0.78rem;" onclick="restoreSnapshot('${b.path}')">Restore Data</button>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        container.innerHTML = `<p style="color:var(--danger); font-size:0.85rem;">Could not load backups: ${err.message}</p>`;
+      }
+    }
+
+    async function restoreSnapshot(path) {
+      if (!confirm(`Restore this backup from ${path}? This will overwrite your current browser data with the snapshot contents.`)) return;
+      const cfg = getGithubConfig();
+      const snapUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}?nocache=${Date.now()}`;
+
+      try {
+        const res = await fetch(snapUrl, {
+          headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github.v3+json' }
+        });
+        if (!res.ok) throw new Error('Could not download snapshot from GitHub');
+        const fileJson = await res.json();
+        const payload = JSON.parse(decodeURIComponent(escape(atob(fileJson.content))));
+
+        if (payload.rawPlayers) {
+          snookerPlayers = payload.rawPlayers;
+        } else if (payload.standings) {
+          snookerPlayers = payload.standings.map(s => s.name);
+        }
+
+        if (payload.fixtures) {
+          snookerFixtures = payload.fixtures;
+        }
+
+        saveSnookerData();
+        renderAllSnooker();
+        alert('Data successfully restored! Players, scores, and breaks are now loaded.');
+        switchSnookerTab('tab-standings', document.querySelectorAll('.tab-btn')[0]);
+      } catch (err) {
+        alert('Restore failed: ' + err.message);
+      }
+    }
+
+    function renderAllSnooker() {
+      renderPlayersList();
+      renderStandings();
+      renderBreaksLeaderboard();
+      renderFixtures();
+    }
+
+    // --- Tool 4: GMaps KML Exporter (OSGB36 Eastings/Northings to WGS84) ---
+    function osgb36ToWgs84(E, N) {
+      // Airy 1830 ellipsoid parameters
+      const a = 6377563.396;
+      const b = 6356256.909;
+      const F0 = 0.9996012717;
+      const lat0 = 49 * Math.PI / 180;
+      const lon0 = -2 * Math.PI / 180;
+      const N0 = -100000;
+      const E0 = 400000;
+      const e2 = 1 - (b * b) / (a * a);
+      const n = (a - b) / (a + b);
+      const n2 = n * n;
+      const n3 = n * n * n;
+
+      let lat = lat0;
+      let M = 0;
+      do {
+        lat = (N - N0 - M) / (a * F0) + lat;
+        const Ma = (1 + n + (5 / 4) * n2 + (5 / 4) * n3) * (lat - lat0);
+        const Mb = (3 * n + 3 * n2 + (21 / 8) * n3) * Math.sin(lat - lat0) * Math.cos(lat + lat0);
+        const Mc = ((15 / 8) * n2 + (15 / 8) * n3) * Math.sin(2 * (lat - lat0)) * Math.cos(2 * (lat + lat0));
+        const Md = (35 / 24) * n3 * Math.sin(3 * (lat - lat0)) * Math.cos(3 * (lat + lat0));
+        M = b * F0 * (Ma - Mb + Mc - Md);
+      } while (Math.abs(N - N0 - M) >= 0.00001);
+
+      const cosLat = Math.cos(lat);
+      const sinLat = Math.sin(lat);
+      const nu = a * F0 / Math.sqrt(1 - e2 * sinLat * sinLat);
+      const rho = a * F0 * (1 - e2) / Math.pow(1 - e2 * sinLat * sinLat, 1.5);
+      const eta2 = nu / rho - 1;
+
+      const tanLat = Math.tan(lat);
+      const tan2lat = tanLat * tanLat;
+      const tan4lat = tan2lat * tan2lat;
+      const tan6lat = tan4lat * tan2lat;
+      const secLat = 1 / cosLat;
+      const nu3 = nu * nu * nu;
+      const nu5 = nu3 * nu * nu;
+      const nu7 = nu5 * nu * nu;
+
+      const VII = tanLat / (2 * rho * nu);
+      const VIII = tanLat / (24 * rho * nu3) * (5 + 3 * tan2lat + eta2 - 9 * tan2lat * eta2);
+      const IX = tanLat / (720 * rho * nu5) * (61 + 90 * tan2lat + 45 * tan4lat);
+      const X = secLat / nu;
+      const XI = secLat / (6 * nu3) * (nu / rho + 2 * tan2lat);
+      const XII = secLat / (120 * nu5) * (5 + 28 * tan2lat + 24 * tan4lat);
+      const XIIA = secLat / (5040 * nu7) * (61 + 662 * tan2lat + 1320 * tan4lat + 720 * tan6lat);
+
+      const dE = E - E0;
+      const dE2 = dE * dE;
+      const dE3 = dE2 * dE;
+      const dE4 = dE2 * dE2;
+      const dE5 = dE3 * dE2;
+      const dE6 = dE3 * dE3;
+      const dE7 = dE4 * dE3;
+
+      const latOSGB = lat - VII * dE2 + VIII * dE4 - IX * dE6;
+      const lonOSGB = lon0 + X * dE - XI * dE3 + XII * dE5 - XIIA * dE7;
+
+      // Helmert transformation from OSGB36 to WGS84
+      const sinPhi = Math.sin(latOSGB);
+      const cosPhi = Math.cos(latOSGB);
+      const sinLam = Math.sin(lonOSGB);
+      const cosLam = Math.cos(lonOSGB);
+
+      const v = a / Math.sqrt(1 - e2 * sinPhi * sinPhi);
+      const x1 = v * cosPhi * cosLam;
+      const y1 = v * cosPhi * sinLam;
+      const z1 = (1 - e2) * v * sinPhi;
+
+      const tx = 446.448;
+      const ty = -125.157;
+      const tz = 542.060;
+      const s = -20.4894 * 1e-6;
+      const rx = (0.1502 / 3600) * Math.PI / 180;
+      const ry = (0.2470 / 3600) * Math.PI / 180;
+      const rz = (0.8421 / 3600) * Math.PI / 180;
+
+      const x2 = tx + (1 + s) * x1 - rz * y1 + ry * z1;
+      const y2 = ty + rz * x1 + (1 + s) * y1 - rx * z1;
+      const z2 = tz - ry * x1 + rx * y1 + (1 + s) * z1;
+
+      // WGS84 ellipsoid
+      const aW = 6378137.0;
+      const bW = 6356752.314245;
+      const e2W = 1 - (bW * bW) / (aW * aW);
+      const p = Math.sqrt(x2 * x2 + y2 * y2);
+      let phi = Math.atan2(z2, p * (1 - e2W));
+      let phiPrev;
+      do {
+        phiPrev = phi;
+        const vW = aW / Math.sqrt(1 - e2W * Math.sin(phi) * Math.sin(phi));
+        phi = Math.atan2(z2 + e2W * vW * Math.sin(phi), p);
+      } while (Math.abs(phi - phiPrev) >= 1e-11);
+
+      const lam = Math.atan2(y2, x2);
+      return {
+        lat: phi * 180 / Math.PI,
+        lon: lam * 180 / Math.PI
+      };
+    }
+
+    function parseCoordinateInput(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      const parsed = [];
+      const errors = [];
+
+      lines.forEach((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return;
+
+        // Skip common CSV header rows if pasted
+        if (idx === 0 && /[a-zA-Z]/.test(line) && /easting|northing|\bx\b|\by\b/i.test(line) && !/\d{4,}/.test(line)) {
+          return;
+        }
+
+        let parts = line.includes(',') ? line.split(',') : line.includes('\t') ? line.split('\t') : line.split(/\s+/);
+        parts = parts.map(p => p.trim()).filter(Boolean);
+
+        let label = '';
+        let eVal = NaN;
+        let nVal = NaN;
+
+        if (parts.length === 2) {
+          eVal = parseFloat(parts[0]);
+          nVal = parseFloat(parts[1]);
+          label = `Point ${parsed.length + 1}`;
+        } else if (parts.length >= 3) {
+          const firstNum = parseFloat(parts[0]);
+          const secondNum = parseFloat(parts[1]);
+          const lastNum = parseFloat(parts[parts.length - 1]);
+          const secondLastNum = parseFloat(parts[parts.length - 2]);
+
+          // Format: E, N, Label...
+          if (!isNaN(firstNum) && !isNaN(secondNum) && isNaN(Number(parts.slice(2).join(' ')))) {
+            eVal = firstNum;
+            nVal = secondNum;
+            label = parts.slice(2).join(', ');
+          } else {
+            // Format: Label..., E, N
+            eVal = secondLastNum;
+            nVal = lastNum;
+            label = parts.slice(0, parts.length - 2).join(', ');
+          }
+        }
+
+        if (isNaN(eVal) || isNaN(nVal)) {
+          errors.push(`Line ${idx + 1}: Could not parse X (Easting) and Y (Northing) from "${line}"`);
+          return;
+        }
+
+        const wgs = osgb36ToWgs84(eVal, nVal);
+        parsed.push({
+          index: parsed.length + 1,
+          label: label || `Point ${parsed.length + 1}`,
+          easting: eVal,
+          northing: nVal,
+          lat: wgs.lat,
+          lon: wgs.lon
+        });
+      });
+
+      return { points: parsed, errors };
+    }
+
+    function previewCoordinates() {
+      const inputEl = document.getElementById('kmlCoordsInput');
+      if (!inputEl) return;
+      const raw = inputEl.value;
+      const tbody = document.getElementById('kmlPreviewBody');
+      const countEl = document.getElementById('kmlPointCount');
+      const statusEl = document.getElementById('kmlStatusMsg');
+
+      const { points, errors } = parseCoordinateInput(raw);
+      countEl.textContent = `${points.length} point${points.length === 1 ? '' : 's'}`;
+
+      if (errors.length > 0) {
+        statusEl.className = 'status-msg error';
+        statusEl.style.display = 'block';
+        statusEl.textContent = errors[0] + (errors.length > 1 ? ` (+${errors.length - 1} more errors)` : '');
+      } else {
+        statusEl.style.display = 'none';
+      }
+
+      if (points.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Enter X (Eastings) and Y (Northings) above to preview converted coordinates.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = points.map(pt => `
+        <tr>
+          <td style="font-weight:700; color:var(--text-muted);">${pt.index}</td>
+          <td style="font-weight:600; color:var(--primary);">${escapeHtml(pt.label)}</td>
+          <td>${pt.easting.toLocaleString()}</td>
+          <td>${pt.northing.toLocaleString()}</td>
+          <td style="font-family:monospace;">${pt.lat.toFixed(6)}</td>
+          <td style="font-family:monospace;">${pt.lon.toFixed(6)}</td>
+          <td><a href="https://www.google.com/maps?q=${pt.lat.toFixed(6)},${pt.lon.toFixed(6)}" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:none; font-size:0.8rem; font-weight:600;">View Map &nearr;</a></td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function loadSampleCoordinates() {
+      const sample = [
+        "Corner 1, 325120, 673850",
+        "Corner 2, 325480, 673850",
+        "Corner 3, 325480, 673550",
+        "Corner 4, 325120, 673550"
+      ].join('\n');
+      document.getElementById('kmlCoordsInput').value = sample;
+      previewCoordinates();
+    }
+
+    function clearCoordinates() {
+      document.getElementById('kmlCoordsInput').value = '';
+      previewCoordinates();
+    }
+
+    function exportKmlFile() {
+      const raw = document.getElementById('kmlCoordsInput').value;
+      const docName = (document.getElementById('kmlDocName').value || 'Site Boundary').trim();
+      const mode = document.getElementById('kmlGeometryMode').value;
+      const colorPreset = document.getElementById('kmlColorPreset').value;
+      const statusEl = document.getElementById('kmlStatusMsg');
+
+      const { points, errors } = parseCoordinateInput(raw);
+
+      if (points.length === 0) {
+        statusEl.className = 'status-msg error';
+        statusEl.style.display = 'block';
+        statusEl.textContent = 'Please enter at least one valid X (Easting), Y (Northing) coordinate pair.';
+        return;
+      }
+
+      if ((mode === 'polygon_and_pins' || mode === 'polygon_only') && points.length < 3) {
+        statusEl.className = 'status-msg error';
+        statusEl.style.display = 'block';
+        statusEl.textContent = 'A polygon requires at least 3 coordinates to form an enclosed area.';
+        return;
+      }
+
+      // KML colors use aabbggrr hex format
+      const styles = {
+        sky:     { line: 'fff8bd38', fill: '66f8bd38', polyFill: 1 },
+        emerald: { line: 'ff5ec522', fill: '665ec522', polyFill: 1 },
+        amber:   { line: 'ff0b9ef5', fill: '660b9ef5', polyFill: 1 },
+        crimson: { line: 'ff4444ef', fill: '664444ef', polyFill: 1 },
+        outline: { line: 'ffffff00', fill: '00ffffff', polyFill: 0 }
+      };
+      const st = styles[colorPreset] || styles.sky;
+
+      let placemarksXml = '';
+
+      // 1. Polygon geometry
+      if (mode === 'polygon_and_pins' || mode === 'polygon_only') {
+        const ringPts = [...points];
+        const first = ringPts[0];
+        const last = ringPts[ringPts.length - 1];
+        if (first.lat !== last.lat || first.lon !== last.lon) {
+          ringPts.push(first);
+        }
+        const coordStr = ringPts.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)},0`).join(' ');
+
+        placemarksXml += `
+    <Placemark>
+      <name>${escapeHtml(docName)}</name>
+      <description>Polygon generated from ${points.length} OSGB36 (Eastings/Northings) coordinates.</description>
+      <styleUrl>#polyStyle</styleUrl>
+      <Polygon>
+        <tessellate>1</tessellate>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>${coordStr}</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>`;
+      }
+
+      // 2. Path / LineString geometry
+      if (mode === 'path') {
+        const coordStr = points.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)},0`).join(' ');
+        placemarksXml += `
+    <Placemark>
+      <name>${escapeHtml(docName)} (Path)</name>
+      <styleUrl>#polyStyle</styleUrl>
+      <LineString>
+        <tessellate>1</tessellate>
+        <coordinates>${coordStr}</coordinates>
+      </LineString>
+    </Placemark>`;
+      }
+
+      // 3. Individual vertex pins
+      if (mode === 'polygon_and_pins' || mode === 'path' || mode === 'pins_only') {
+        points.forEach(p => {
+          placemarksXml += `
+    <Placemark>
+      <name>${escapeHtml(p.label)}</name>
+      <description>Easting (X): ${p.easting} | Northing (Y): ${p.northing}&#10;Lat: ${p.lat.toFixed(6)}, Lon: ${p.lon.toFixed(6)}</description>
+      <Point>
+        <coordinates>${p.lon.toFixed(6)},${p.lat.toFixed(6)},0</coordinates>
+      </Point>
+    </Placemark>`;
+        });
+      }
+
+      const kmlContent = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>${escapeHtml(docName)}</name>
+    <Style id="polyStyle">
+      <LineStyle>
+        <color>${st.line}</color>
+        <width>3</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>${st.fill}</color>
+        <fill>${st.polyFill}</fill>
+        <outline>1</outline>
+      </PolyStyle>
+    </Style>${placemarksXml}
+  </Document>
+</kml>`;
+
+      const blob = new Blob([kmlContent], { type: 'application/vnd.google-earth.kml+xml' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeFilename = docName.toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_|_$/g, '') || 'coordinates';
+      a.href = url;
+      a.download = `${safeFilename}.kml`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+
+      statusEl.className = 'status-msg success';
+      statusEl.style.display = 'block';
+      statusEl.textContent = `Exported ${safeFilename}.kml with ${points.length} coordinates! Open it directly in Google Earth.`;
+    }
+
+    // --- Tool 3: Centurion Workout Tracker ---
+    let centurionLogs = JSON.parse(localStorage.getItem('centurion_logs') || '[]');
+    let centurionViewDate = new Date();
+
+    const centurionTimers = {
+      pressups: { running: false, elapsedSec: 0, intervalId: null },
+      situps: { running: false, elapsedSec: 0, intervalId: null }
+    };
+
+    function saveCenturionLogs() {
+      localStorage.setItem('centurion_logs', JSON.stringify(centurionLogs));
+    }
+
+    function formatDuration(totalSeconds) {
+      if (totalSeconds === null || totalSeconds === undefined || isNaN(totalSeconds)) return '--:--';
+      const sec = Math.round(totalSeconds);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function toDateKey(d) {
+      const yr = d.getFullYear();
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const da = String(d.getDate()).padStart(2, '0');
+      return `${yr}-${mo}-${da}`;
+    }
+
+    function getMondayOfDate(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = copy.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+      const diff = day === 0 ? -6 : 1 - day;
+      copy.setDate(copy.getDate() + diff);
+      return copy;
+    }
+
+    function toggleCenturionTimer(type) {
+      const t = centurionTimers[type];
+      const btnId = type === 'pressups' ? 'puTimerStartBtn' : 'suTimerStartBtn';
+      const dispId = type === 'pressups' ? 'puTimerDisplay' : 'suTimerDisplay';
+      const btn = document.getElementById(btnId);
+
+      if (t.running) {
+        clearInterval(t.intervalId);
+        t.running = false;
+        btn.textContent = 'Resume';
+      } else {
+        t.running = true;
+        btn.textContent = 'Pause';
+        t.intervalId = setInterval(() => {
+          t.elapsedSec++;
+          document.getElementById(dispId).textContent = formatDuration(t.elapsedSec);
+        }, 1000);
+      }
+    }
+
+    function resetCenturionTimer(type) {
+      const t = centurionTimers[type];
+      if (t.intervalId) clearInterval(t.intervalId);
+      t.running = false;
+      t.elapsedSec = 0;
+      const btnId = type === 'pressups' ? 'puTimerStartBtn' : 'suTimerStartBtn';
+      const dispId = type === 'pressups' ? 'puTimerDisplay' : 'suTimerDisplay';
+      document.getElementById(btnId).textContent = 'Start';
+      document.getElementById(dispId).textContent = '00:00';
+    }
+
+    function useCenturionTimer(type) {
+      const t = centurionTimers[type];
+      if (t.running) toggleCenturionTimer(type);
+      const mins = Math.floor(t.elapsedSec / 60);
+      const secs = t.elapsedSec % 60;
+      if (type === 'pressups') {
+        document.getElementById('puMins').value = mins;
+        document.getElementById('puSecs').value = secs;
+      } else {
+        document.getElementById('suMins').value = mins;
+        document.getElementById('suSecs').value = secs;
+      }
+    }
+
+    function logCenturionWorkout(type) {
+      const isPu = type === 'pressups';
+      const dateVal = document.getElementById(isPu ? 'puDate' : 'suDate').value || toDateKey(new Date());
+      const minsVal = parseInt(document.getElementById(isPu ? 'puMins' : 'suMins').value || '0', 10);
+      const secsVal = parseInt(document.getElementById(isPu ? 'puSecs' : 'suSecs').value || '0', 10);
+
+      if (isNaN(minsVal) || isNaN(secsVal) || minsVal < 0 || secsVal < 0 || secsVal > 59) {
+        alert('Please enter valid minutes and seconds (0-59).');
+        return;
+      }
+
+      const totalSeconds = (minsVal * 60) + secsVal;
+      if (totalSeconds <= 0) {
+        alert('Please enter a completion time greater than 0 seconds.');
+        return;
+      }
+
+      centurionLogs.push({
+        id: 'C_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+        type: type,
+        date: dateVal,
+        seconds: totalSeconds,
+        createdAt: Date.now()
+      });
+
+      saveCenturionLogs();
+      document.getElementById(isPu ? 'puMins' : 'suMins').value = '';
+      document.getElementById(isPu ? 'puSecs' : 'suSecs').value = '';
+      resetCenturionTimer(type);
+      renderAllCenturion();
+    }
+
+    function deleteCenturionLog(id) {
+      if (!confirm('Delete this workout entry?')) return;
+      centurionLogs = centurionLogs.filter(item => item.id !== id);
+      saveCenturionLogs();
+      renderAllCenturion();
+    }
+
+    function clearAllCenturionLogs() {
+      if (!confirm('Reset all Centurion workout logs? This cannot be undone.')) return;
+      centurionLogs = [];
+      saveCenturionLogs();
+      renderAllCenturion();
+    }
+
+    function getWorkoutStats(type) {
+      const list = centurionLogs
+        .filter(item => item.type === type)
+        .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : b.date.localeCompare(a.date)));
+
+      if (list.length === 0) {
+        return { fastest: null, average: null, latest: null, total: 0 };
+      }
+
+      let minSec = Infinity;
+      let sumSec = 0;
+      list.forEach(item => {
+        if (item.seconds < minSec) minSec = item.seconds;
+        sumSec += item.seconds;
+      });
+
+      return {
+        fastest: minSec,
+        average: Math.round(sumSec / list.length),
+        latest: list[0].seconds,
+        total: list.length
+      };
+    }
+
+    function getWeekCounts(mondayDate) {
+      const weekDates = new Set();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + i);
+        weekDates.add(toDateKey(d));
+      }
+
+      let puCount = 0;
+      let suCount = 0;
+      centurionLogs.forEach(item => {
+        if (weekDates.has(item.date)) {
+          if (item.type === 'pressups') puCount++;
+          else if (item.type === 'situps') suCount++;
+        }
+      });
+
+      return {
+        pressups: puCount,
+        situps: suCount,
+        isSuccessful: puCount >= 4 && suCount >= 4
+      };
+    }
+
+    function countAllSuccessfulWeeks() {
+      const weeksMap = {};
+      centurionLogs.forEach(item => {
+        const parts = item.date.split('-').map(Number);
+        if (parts.length !== 3) return;
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const monKey = toDateKey(getMondayOfDate(d));
+        if (!weeksMap[monKey]) weeksMap[monKey] = { pressups: 0, situps: 0 };
+        if (item.type === 'pressups') weeksMap[monKey].pressups++;
+        if (item.type === 'situps') weeksMap[monKey].situps++;
+      });
+
+      let successTotal = 0;
+      Object.values(weeksMap).forEach(w => {
+        if (w.pressups >= 4 && w.situps >= 4) successTotal++;
+      });
+      return successTotal;
+    }
+
+    function renderCenturionStats() {
+      const pu = getWorkoutStats('pressups');
+      document.getElementById('puFastest').textContent = formatDuration(pu.fastest);
+      document.getElementById('puAverage').textContent = formatDuration(pu.average);
+      document.getElementById('puLatest').textContent = formatDuration(pu.latest);
+      document.getElementById('puTotal').textContent = pu.total;
+
+      const su = getWorkoutStats('situps');
+      document.getElementById('suFastest').textContent = formatDuration(su.fastest);
+      document.getElementById('suAverage').textContent = formatDuration(su.average);
+      document.getElementById('suLatest').textContent = formatDuration(su.latest);
+      document.getElementById('suTotal').textContent = su.total;
+
+      // Current Week Progress
+      const thisMonday = getMondayOfDate(new Date());
+      const thisWeek = getWeekCounts(thisMonday);
+
+      const puWeekEl = document.getElementById('pressupsWeekCountBadge');
+      puWeekEl.textContent = `This Week: ${thisWeek.pressups} / 4`;
+      puWeekEl.style.color = thisWeek.pressups >= 4 ? 'var(--success)' : 'var(--text-muted)';
+
+      const suWeekEl = document.getElementById('situpsWeekCountBadge');
+      suWeekEl.textContent = `This Week: ${thisWeek.situps} / 4`;
+      suWeekEl.style.color = thisWeek.situps >= 4 ? 'var(--success)' : 'var(--text-muted)';
+
+      const topBadge = document.getElementById('centurionCurrentWeekBadge');
+      if (thisWeek.isSuccessful) {
+        topBadge.innerHTML = `&#10003; SUCCESSFUL WEEK (${thisWeek.pressups}/4 Press Ups &bull; ${thisWeek.situps}/4 Sit Ups)`;
+        topBadge.style.background = 'rgba(34, 197, 94, 0.2)';
+        topBadge.style.borderColor = 'var(--success)';
+        topBadge.style.color = 'var(--success)';
+      } else {
+        topBadge.innerHTML = `This Week: ${thisWeek.pressups}/4 Press Ups &bull; ${thisWeek.situps}/4 Sit Ups`;
+        topBadge.style.background = 'rgba(56, 189, 248, 0.12)';
+        topBadge.style.borderColor = 'var(--primary)';
+        topBadge.style.color = 'var(--primary)';
+      }
+
+      const totalSuccess = countAllSuccessfulWeeks();
+      document.getElementById('centurionTotalSuccessWeeks').textContent = `${totalSuccess} Successful Week${totalSuccess === 1 ? '' : 's'} Total`;
+    }
+
+    function changeCenturionMonth(offset) {
+      if (offset === 0) {
+        centurionViewDate = new Date();
+      } else {
+        centurionViewDate = new Date(centurionViewDate.getFullYear(), centurionViewDate.getMonth() + offset, 1);
+      }
+      renderCenturionCalendar();
+    }
+
+    function renderCenturionCalendar() {
+      const year = centurionViewDate.getFullYear();
+      const month = centurionViewDate.getMonth();
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      document.getElementById('centurionCalendarTitle').textContent = `${monthNames[month]} ${year}`;
+
+      const firstDayOfMonth = new Date(year, month, 1);
+      const lastDayOfMonth = new Date(year, month + 1, 0);
+      const startMonday = getMondayOfDate(firstDayOfMonth);
+
+      // Group logs by date key
+      const logsByDate = {};
+      centurionLogs.forEach(item => {
+        if (!logsByDate[item.date]) logsByDate[item.date] = [];
+        logsByDate[item.date].push(item);
+      });
+
+      const todayKey = toDateKey(new Date());
+      const grid = document.getElementById('centurionCalendarGrid');
+      grid.innerHTML = '';
+
+      let curMonday = new Date(startMonday.getFullYear(), startMonday.getMonth(), startMonday.getDate());
+      while (curMonday <= lastDayOfMonth) {
+        const weekCounts = getWeekCounts(curMonday);
+        const row = document.createElement('div');
+        row.className = 'cal-week-row';
+
+        // Left status cell for the week
+        const statusCell = document.createElement('div');
+        statusCell.className = `cal-week-status ${weekCounts.isSuccessful ? 'success-week' : ''}`;
+        const weekEnd = new Date(curMonday.getFullYear(), curMonday.getMonth(), curMonday.getDate() + 6);
+        const rangeLabel = `${curMonday.getDate()} ${monthNames[curMonday.getMonth()].slice(0, 3)} - ${weekEnd.getDate()} ${monthNames[weekEnd.getMonth()].slice(0, 3)}`;
+
+        statusCell.innerHTML = `
+          <div style="font-weight: 700; font-size: 0.72rem; color: ${weekCounts.isSuccessful ? 'var(--success)' : 'var(--text-muted)'};">
+            ${weekCounts.isSuccessful ? '&#10003; SUCCESSFUL WEEK' : rangeLabel}
+          </div>
+          <div style="display: flex; gap: 6px; font-size: 0.72rem; font-weight: 600;">
+            <span style="color: ${weekCounts.pressups >= 4 ? 'var(--success)' : 'var(--primary)'};">PU: ${weekCounts.pressups}/4</span>
+            <span style="color: var(--text-muted);">&bull;</span>
+            <span style="color: ${weekCounts.situps >= 4 ? 'var(--success)' : 'var(--warning)'};">SU: ${weekCounts.situps}/4</span>
+          </div>
+        `;
+        row.appendChild(statusCell);
+
+        // 7 day cells (Mon - Sun)
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(curMonday.getFullYear(), curMonday.getMonth(), curMonday.getDate() + i);
+          const dKey = toDateKey(d);
+          const isOtherMonth = d.getMonth() !== month;
+          const isToday = dKey === todayKey;
+          const dayLogs = logsByDate[dKey] || [];
+
+          const dayCell = document.createElement('div');
+          dayCell.className = `cal-day-cell ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${weekCounts.isSuccessful ? 'success-day' : ''}`;
+
+          const pillsHtml = dayLogs.map(l => {
+            const label = l.type === 'pressups' ? 'PU' : 'SU';
+            return `<div class="cal-pill ${l.type}" title="${l.type === 'pressups' ? 'Press Ups' : 'Sit Ups'}: ${formatDuration(l.seconds)}">${label} ${formatDuration(l.seconds)}</div>`;
+          }).join('');
+
+          dayCell.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-weight: 700; color: ${isToday ? 'var(--primary)' : 'var(--text-muted)'};">${d.getDate()}</span>
+              ${dayLogs.length > 0 ? `<span style="font-size: 0.65rem; color: var(--success); font-weight: 700;">${dayLogs.length}x</span>` : ''}
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px; margin-top: 4px;">
+              ${pillsHtml}
+            </div>
+          `;
+          row.appendChild(dayCell);
+        }
+
+        grid.appendChild(row);
+        curMonday.setDate(curMonday.getDate() + 7);
+      }
+    }
+
+    function renderCenturionHistory() {
+      const filter = document.getElementById('centurionHistoryFilter').value;
+      const tbody = document.getElementById('centurionHistoryBody');
+      const puStats = getWorkoutStats('pressups');
+      const suStats = getWorkoutStats('situps');
+
+      const filtered = centurionLogs
+        .filter(item => filter === 'all' || item.type === filter)
+        .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : b.date.localeCompare(a.date)));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No workout sessions logged yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const isPu = item.type === 'pressups';
+        const stats = isPu ? puStats : suStats;
+        const isFastest = stats.fastest !== null && item.seconds === stats.fastest;
+        const diff = stats.average !== null ? item.seconds - stats.average : 0;
+        const diffSign = diff > 0 ? `+${formatDuration(diff)}` : diff < 0 ? `-${formatDuration(Math.abs(diff))}` : 'On Avg';
+        const diffColor = diff < 0 ? 'var(--success)' : diff > 0 ? 'var(--danger)' : 'var(--text-muted)';
+
+        return `
+          <tr>
+            <td style="font-weight: 600;">${item.date}</td>
+            <td>
+              <span class="cal-pill ${item.type}" style="font-size: 0.78rem; padding: 3px 8px;">
+                ${isPu ? '1. Press Ups' : '2. Sit Ups'}
+              </span>
+            </td>
+            <td style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: var(--text-main);">
+              ${formatDuration(item.seconds)}
+              ${isFastest ? '<span class="bonus-pill" style="margin-left: 6px;">FASTEST PB</span>' : ''}
+            </td>
+            <td style="font-family: monospace; font-weight: 600; color: ${diffColor};">${diffSign}</td>
+            <td>
+              <button class="btn-danger" style="padding: 4px 8px; font-size: 0.74rem;" onclick="deleteCenturionLog('${item.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCenturionJson() {
+      const dataStr = JSON.stringify(centurionLogs, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `centurion_backup_${toDateKey(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    }
+
+    function importCenturionJson(input) {
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid backup format');
+          centurionLogs = parsed;
+          saveCenturionLogs();
+          renderAllCenturion();
+          alert(`Restored ${centurionLogs.length} Centurion workout sessions!`);
+        } catch (err) {
+          alert('Failed to import backup: ' + err.message);
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsText(input.files[0]);
+    }
+
+    function renderAllCenturion() {
+      const todayStr = toDateKey(new Date());
+      const puDateEl = document.getElementById('puDate');
+      const suDateEl = document.getElementById('suDate');
+      if (puDateEl && !puDateEl.value) puDateEl.value = todayStr;
+      if (suDateEl && !suDateEl.value) suDateEl.value = todayStr;
+
+      renderCenturionStats();
+      renderCenturionCalendar();
+      renderCenturionHistory();
+    }
+
+    renderAllSnooker();
+    renderAllCenturion();
+  </script>
+</body>
+</html>
