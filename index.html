@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Engineering Efficiency Hub</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%2310b981' stroke='%23059669' stroke-width='4'/%3E%3Ctext x='50%25' y='54%25' font-size='62' font-weight='900' font-family='sans-serif' fill='%23ffffff' dominant-baseline='middle' text-anchor='middle'%3E$%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
   <style>
     :root {
       --bg-main: #0f172a;
@@ -99,30 +100,6 @@
 
     .backup-card { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
 
-    /* Centurion Specific Styles */
-    .centurion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-    .workout-box { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-    .workout-title { font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-    .stat-mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .stat-mini { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 8px; text-align: center; }
-    .stat-mini-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px; }
-    .stat-mini-val { font-size: 1.05rem; font-weight: 800; color: var(--text-main); font-family: monospace; }
-
-    .stopwatch-bar { background: rgba(56, 189, 248, 0.05); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .stopwatch-time { font-family: monospace; font-size: 1.35rem; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
-
-    .cal-week-row { display: grid; grid-template-columns: 150px repeat(7, 1fr); gap: 6px; margin-bottom: 6px; align-items: stretch; }
-    .cal-header-row { display: grid; grid-template-columns: 150px repeat(7, 1fr); gap: 6px; margin-bottom: 8px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; }
-    .cal-week-status { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; gap: 3px; font-size: 0.75rem; }
-    .cal-week-status.success-week { background: rgba(34, 197, 94, 0.14); border-color: var(--success); }
-    .cal-day-cell { background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 6px; min-height: 64px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.75rem; transition: border-color 0.15s; }
-    .cal-day-cell.other-month { opacity: 0.38; }
-    .cal-day-cell.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-    .cal-day-cell.success-day { background: rgba(34, 197, 94, 0.06); }
-    .cal-pill { display: inline-block; padding: 2px 5px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; font-family: monospace; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cal-pill.pressups { background: rgba(56, 189, 248, 0.2); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.4); }
-    .cal-pill.situps { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.4); }
-
     @media (max-width: 768px) {
       body { flex-direction: column; height: 100vh; overflow: hidden; }
       .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); }
@@ -134,8 +111,6 @@
       .fixture-top { flex-direction: column; align-items: flex-start; }
       .score-inputs { width: 100%; justify-content: flex-end; }
       .breaks-input-row { grid-template-columns: 1fr; gap: 8px; }
-      .centurion-grid { grid-template-columns: 1fr; }
-      .stat-mini-grid { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -392,198 +367,242 @@
       </div>
     </section>
 
-    <!-- Tool 3: Centurion Workout Tracker -->
+    <!-- Tool 3: Centurion 100-Rep Workout & 10-Week Challenge Tracker -->
     <section id="tool-centurion" class="tool-pane">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Centurion Workout Tracker</h2>
-            <p class="desc" style="margin-bottom: 0;">Track completion times separately for <strong>1. Press Ups</strong> &amp; <strong>2. Sit Ups</strong> &bull; Successful Week = both workouts completed &ge; 4 times.</p>
+      <div class="c100-app">
+        <!-- Header -->
+        <header class="c100-header">
+          <div class="c100-title-group">
+            <div class="c100-title-row">
+              <h2 class="c100-title">Centurion 100</h2>
+              <span id="c100TodayBadge" class="c100-day-badge">Loading...</span>
+            </div>
+            <p class="c100-subtitle">6-day/wk (Mon–Sat) · 3 × 100-rep clusters · Strict 10-week (60-workout) streak</p>
           </div>
-          <div id="centurionCurrentWeekBadge" class="bonus-pill" style="padding: 6px 12px; font-size: 0.8rem;">
-            This Week: 0/4 Press Ups &bull; 0/4 Sit Ups
+          <div class="c100-header-actions">
+            <div id="c100SyncPill" class="c100-sync-pill" title="GitHub Gist Cloud Sync Status">
+              <span class="c100-sync-dot"></span>
+              <span id="c100SyncText">Local Only</span>
+            </div>
+            <button type="button" class="c100-btn c100-btn-sm" onclick="CenturionApp.syncNow()">↻ Sync Now</button>
+            <button type="button" class="c100-btn c100-btn-sm" onclick="CenturionApp.openSettingsModal()">⚙ Cloud &amp; Backup</button>
+          </div>
+        </header>
+
+        <!-- Strict Reset Alert Banner -->
+        <div id="c100ResetBanner" class="c100-alert-banner" role="alert">
+          <div id="c100ResetBannerText"></div>
+          <button type="button" class="c100-btn c100-btn-sm c100-btn-ghost" onclick="CenturionApp.dismissResetAlert()">Dismiss</button>
+        </div>
+
+        <!-- Compact 10-Week Challenge Overview Strip -->
+        <div class="c100-challenge-strip">
+          <div class="c100-strip-top">
+            <div class="c100-strip-metrics">
+              <div class="c100-strip-stat">
+                <span class="c100-strip-label">10-Week Challenge</span>
+                <span id="c100StripWeek" class="c100-strip-value">Week 1, Day 0</span>
+              </div>
+              <div class="c100-strip-stat">
+                <span class="c100-strip-label">Streak</span>
+                <span id="c100StripStreak" class="c100-strip-value">0 / 60</span>
+              </div>
+              <div class="c100-strip-stat">
+                <span class="c100-strip-label">Today</span>
+                <span id="c100StripTodayStatus" class="c100-strip-value">Target Pending</span>
+              </div>
+            </div>
+          </div>
+          <div class="c100-strip-progress-track">
+            <div id="c100StripProgressFill" class="c100-strip-progress-fill"></div>
           </div>
         </div>
 
-        <!-- Side-by-Side Workout Cards: 1. Press Ups & 2. Sit Ups -->
-        <div class="centurion-grid">
-          <!-- 1. Press Ups Card -->
-          <div class="workout-box">
-            <div class="workout-title">
-              <span style="color: var(--primary);">1. Press Ups</span>
-              <span id="pressupsWeekCountBadge" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">This Week: 0 / 4</span>
-            </div>
+        <!-- Sub-Navigation Tabs -->
+        <nav class="c100-tabs" aria-label="Centurion Sections">
+          <button type="button" class="c100-tab-btn active" data-view="workout" onclick="CenturionApp.switchView('workout')">Today's Workout</button>
+          <button type="button" class="c100-tab-btn" data-view="challenge" onclick="CenturionApp.switchView('challenge')">10-Week Grid</button>
+          <button type="button" class="c100-tab-btn" data-view="history" onclick="CenturionApp.switchView('history')">History Log</button>
+        </nav>
 
-            <div class="stat-mini-grid">
-              <div class="stat-mini">
-                <span class="stat-mini-label">Fastest</span>
-                <span id="puFastest" class="stat-mini-val" style="color: var(--success);">--:--</span>
-              </div>
-              <div class="stat-mini">
-                <span class="stat-mini-label">Average</span>
-                <span id="puAverage" class="stat-mini-val" style="color: var(--primary);">--:--</span>
-              </div>
-              <div class="stat-mini">
-                <span class="stat-mini-label">Latest</span>
-                <span id="puLatest" class="stat-mini-val">--:--</span>
-              </div>
-              <div class="stat-mini">
-                <span class="stat-mini-label">Total Sessions</span>
-                <span id="puTotal" class="stat-mini-val">0</span>
-              </div>
-            </div>
+        <!-- VIEW 1: ACTIVE WORKOUT -->
+        <div id="c100View_workout" class="c100-view active">
+          <!-- Sunday Rest Day Banner -->
+          <div id="c100RestDayBanner" class="c100-rest-banner">
+            <strong>Sunday Rest Day:</strong> Recovery day — Sundays never break your 10-week streak. You can still select Workout A or B below to log an optional bonus session.
+          </div>
 
-            <!-- Live Stopwatch -->
-            <div class="stopwatch-bar">
+          <!-- Workout A / B Manual Switcher -->
+          <div class="c100-schedule-bar">
+            <div class="c100-workout-toggle">
+              <button type="button" id="c100SelectA" class="c100-wo-btn active-a" onclick="CenturionApp.selectWorkoutType('A')">
+                <span class="c100-wo-btn-title">
+                  <span>Workout A</span>
+                  <span id="c100TagA" class="c100-today-tag" style="display: none;">Today</span>
+                </span>
+                <span class="c100-wo-btn-sub">Mon · Wed · Fri — Quads, Push, Pull</span>
+              </button>
+              <button type="button" id="c100SelectB" class="c100-wo-btn" onclick="CenturionApp.selectWorkoutType('B')">
+                <span class="c100-wo-btn-title">
+                  <span>Workout B</span>
+                  <span id="c100TagB" class="c100-today-tag" style="display: none;">Today</span>
+                </span>
+                <span class="c100-wo-btn-sub">Tue · Thu · Sat — Hinge, Delts, Core</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sticky Total Workout Timer Bar -->
+          <div id="c100TotalTimerBar" class="c100-total-timer-bar">
+            <div class="c100-total-timer-left">
               <div>
-                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Live Timer</span>
-                <span id="puTimerDisplay" class="stopwatch-time">00:00</span>
+                <div class="c100-timer-label-row">
+                  <span class="c100-live-dot"></span>
+                  <span id="c100TotalStateLabel">Total Workout Timer</span>
+                </div>
+                <div id="c100TotalClock" class="c100-total-clock">00:00</div>
               </div>
-              <div style="display: flex; gap: 6px;">
-                <button id="puTimerStartBtn" class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="toggleCenturionTimer('pressups')">Start</button>
-                <button class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="useCenturionTimer('pressups')">Use Time</button>
-                <button class="clear-btn" onclick="resetCenturionTimer('pressups')">Reset</button>
-              </div>
+              <span id="c100SessionRepPill" class="c100-session-rep-pill">0 / 300 REPS</span>
             </div>
-
-            <!-- Log Press Ups Form -->
-            <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
-              <div style="flex: 1; min-width: 115px;">
-                <label class="break-field-label">Date:</label>
-                <input type="date" id="puDate" class="custom-input" style="width: 100%;">
-              </div>
-              <div style="width: 72px;">
-                <label class="break-field-label">Mins:</label>
-                <input type="number" id="puMins" min="0" max="120" class="custom-input" placeholder="MM" style="width: 100%; text-align: center;">
-              </div>
-              <div style="width: 72px;">
-                <label class="break-field-label">Secs:</label>
-                <input type="number" id="puSecs" min="0" max="59" class="custom-input" placeholder="SS" style="width: 100%; text-align: center;">
-              </div>
-              <button class="action-btn" style="width: auto; padding: 8px 14px; font-size: 0.85rem;" onclick="logCenturionWorkout('pressups')">Log Press Ups</button>
+            <div class="c100-total-timer-controls">
+              <button type="button" id="c100TotalToggleBtn" class="c100-btn c100-btn-primary" onclick="CenturionApp.toggleTotalTimer()">▶ Start</button>
+              <button type="button" class="c100-btn c100-btn-ghost" title="Reset session timers & reps" onclick="CenturionApp.resetSession()">Reset</button>
             </div>
           </div>
 
-          <!-- 2. Sit Ups Card -->
-          <div class="workout-box">
-            <div class="workout-title">
-              <span style="color: var(--warning);">2. Sit Ups</span>
-              <span id="situpsWeekCountBadge" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">This Week: 0 / 4</span>
-            </div>
+          <!-- 3 Exercise Movement Slots -->
+          <div id="c100SlotsContainer" class="c100-slots-container"></div>
 
-            <div class="stat-mini-grid">
-              <div class="stat-mini">
-                <span class="stat-mini-label">Fastest</span>
-                <span id="suFastest" class="stat-mini-val" style="color: var(--success);">--:--</span>
-              </div>
-              <div class="stat-mini">
-                <span class="stat-mini-label">Average</span>
-                <span id="suAverage" class="stat-mini-val" style="color: var(--warning);">--:--</span>
-              </div>
-              <div class="stat-mini">
-                <span class="stat-mini-label">Latest</span>
-                <span id="suLatest" class="stat-mini-val">--:--</span>
-              </div>
-              <div class="stat-mini">
-                <span class="stat-mini-label">Total Sessions</span>
-                <span id="suTotal" class="stat-mini-val">0</span>
-              </div>
+          <!-- Finish & Save Workout CTA -->
+          <div class="c100-finish-bar">
+            <div class="c100-finish-summary">
+              <span id="c100FinishRepPreview">0/3 exercises at 100 reps (0/300 total)</span>
+              <span>Total Time: <strong id="c100FinishTimePreview" style="font-family: var(--c100-mono); color: var(--c100-text);">00:00</strong></span>
             </div>
-
-            <!-- Live Stopwatch -->
-            <div class="stopwatch-bar" style="background: rgba(245, 158, 11, 0.05); border-color: rgba(245, 158, 11, 0.25);">
-              <div>
-                <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Live Timer</span>
-                <span id="suTimerDisplay" class="stopwatch-time" style="color: var(--warning);">00:00</span>
-              </div>
-              <div style="display: flex; gap: 6px;">
-                <button id="suTimerStartBtn" class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="toggleCenturionTimer('situps')">Start</button>
-                <button class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="useCenturionTimer('situps')">Use Time</button>
-                <button class="clear-btn" onclick="resetCenturionTimer('situps')">Reset</button>
-              </div>
-            </div>
-
-            <!-- Log Sit Ups Form -->
-            <div style="display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
-              <div style="flex: 1; min-width: 115px;">
-                <label class="break-field-label">Date:</label>
-                <input type="date" id="suDate" class="custom-input" style="width: 100%;">
-              </div>
-              <div style="width: 72px;">
-                <label class="break-field-label">Mins:</label>
-                <input type="number" id="suMins" min="0" max="120" class="custom-input" placeholder="MM" style="width: 100%; text-align: center;">
-              </div>
-              <div style="width: 72px;">
-                <label class="break-field-label">Secs:</label>
-                <input type="number" id="suSecs" min="0" max="59" class="custom-input" placeholder="SS" style="width: 100%; text-align: center;">
-              </div>
-              <button class="action-btn" style="width: auto; padding: 8px 14px; font-size: 0.85rem; background: var(--warning);" onclick="logCenturionWorkout('situps')">Log Sit Ups</button>
-            </div>
+            <button type="button" id="c100FinishBtn" class="c100-btn c100-btn-primary c100-finish-cta" onclick="CenturionApp.finishAndSaveWorkout()">Finish &amp; Save Workout A</button>
           </div>
         </div>
 
-        <!-- Calendar View for Successful Weeks -->
-        <div class="section-title" style="margin-top: 10px;">
-          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <span>Weekly Success Calendar</span>
-            <span id="centurionTotalSuccessWeeks" style="font-size: 0.76rem; color: var(--success); font-weight: 700;">0 Successful Weeks</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="changeCenturionMonth(-1)">&larr; Prev</button>
-            <span id="centurionCalendarTitle" style="font-size: 0.9rem; font-weight: 700; color: var(--text-main); min-width: 130px; text-align: center;">Month Year</span>
-            <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="changeCenturionMonth(1)">Next &rarr;</button>
-            <button class="clear-btn" onclick="changeCenturionMonth(0)">Today</button>
-          </div>
-        </div>
-
-        <div style="overflow-x: auto; padding-bottom: 6px;">
-          <div style="min-width: 720px;">
-            <div class="cal-header-row">
-              <div style="text-align: left; padding-left: 4px;">Week Target (4+ Each)</div>
-              <div>Mon</div>
-              <div>Tue</div>
-              <div>Wed</div>
-              <div>Thu</div>
-              <div>Fri</div>
-              <div>Sat</div>
-              <div>Sun</div>
+        <!-- VIEW 2: STRICT 10-WEEK CHALLENGE GRID -->
+        <div id="c100View_challenge" class="c100-view">
+          <div class="c100-stats-cards">
+            <div class="c100-stat-box">
+              <span class="c100-stat-box-label">Position</span>
+              <span id="c100StatWeekDay" class="c100-stat-box-val">W1 · D0</span>
             </div>
-            <div id="centurionCalendarGrid"></div>
+            <div class="c100-stat-box">
+              <span class="c100-stat-box-label">Completed</span>
+              <span id="c100StatCompleted" class="c100-stat-box-val" style="color: var(--c100-success-bright);">0 / 60</span>
+            </div>
+            <div class="c100-stat-box">
+              <span class="c100-stat-box-label">Remaining</span>
+              <span id="c100StatRemaining" class="c100-stat-box-val">60</span>
+            </div>
+            <div class="c100-stat-box">
+              <span class="c100-stat-box-label">Progress</span>
+              <span id="c100StatPct" class="c100-stat-box-val" style="color: var(--c100-accent-a);">0%</span>
+            </div>
+          </div>
+
+          <div class="c100-grid-legend">
+            <div class="c100-legend-items">
+              <span class="c100-legend-item"><span class="c100-legend-swatch done"></span> Completed</span>
+              <span class="c100-legend-item"><span class="c100-legend-swatch today"></span> Today's Target</span>
+              <span class="c100-legend-item"><span class="c100-legend-swatch remaining"></span> Remaining (Mon–Sat)</span>
+            </div>
+            <span>Sundays excluded (Rest Day)</span>
+          </div>
+
+          <div id="c100ChallengeMatrix" class="c100-challenge-matrix"></div>
+
+          <div class="c100-grid-footer">
+            <span id="c100ResetHistoryNote" class="c100-help-text"></span>
+            <button type="button" class="c100-btn c100-btn-sm c100-btn-danger" onclick="CenturionApp.manualRestartChallenge()">Restart Challenge</button>
           </div>
         </div>
 
-        <!-- Workout History Table -->
-        <div class="section-title" style="margin-top: 26px;">
-          <span>Workout Session History</span>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <select id="centurionHistoryFilter" class="custom-select" style="padding: 4px 8px; font-size: 0.78rem;" onchange="renderCenturionHistory()">
-              <option value="all">All Workouts</option>
-              <option value="pressups">1. Press Ups Only</option>
-              <option value="situps">2. Sit Ups Only</option>
-            </select>
-            <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="exportCenturionJson()">Export Backup (.json)</button>
-            <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="document.getElementById('centurionImportFile').click()">Import Backup</button>
-            <input type="file" id="centurionImportFile" accept=".json" style="display: none;" onchange="importCenturionJson(this)">
-            <button class="btn-danger" style="padding: 4px 10px; font-size: 0.75rem;" onclick="clearAllCenturionLogs()">Reset All</button>
+        <!-- VIEW 3: WORKOUT HISTORY LOG -->
+        <div id="c100View_history" class="c100-view">
+          <div class="c100-history-toolbar">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <select class="c100-select" style="width: auto; min-height: 38px; padding: 6px 12px; font-size: 0.84rem;" onchange="CenturionApp.setHistoryFilter(this.value)">
+                <option value="all">All Workouts</option>
+                <option value="A">Workout A Only</option>
+                <option value="B">Workout B Only</option>
+              </select>
+              <span id="c100HistoryCount" class="c100-help-text" style="font-weight: 700;">0 sessions</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="c100-btn c100-btn-sm" onclick="CenturionApp.exportBackupJson()">Export JSON</button>
+              <button type="button" class="c100-btn c100-btn-sm" onclick="document.getElementById('c100ImportFileInput').click()">Import JSON</button>
+            </div>
           </div>
-        </div>
-        <div class="table-responsive">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Workout</th>
-                <th>Completion Time</th>
-                <th>Vs Average</th>
-                <th style="width: 90px;">Action</th>
-              </tr>
-            </thead>
-            <tbody id="centurionHistoryBody">
-              <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No workout sessions logged yet.</td></tr>
-            </tbody>
-          </table>
+
+          <div id="c100HistoryList" class="c100-history-list"></div>
         </div>
       </div>
+
+      <!-- Hidden File Input for JSON Backup Restore -->
+      <input type="file" id="c100ImportFileInput" accept=".json,application/json" style="display: none;" onchange="CenturionApp.importBackupJson(this)">
+
+      <!-- GitHub Gist Cloud Sync & Backup Settings Modal -->
+      <div id="c100SettingsModal" class="c100-modal-backdrop" onclick="if (event.target === this) CenturionApp.closeSettingsModal()">
+        <div class="c100-modal" role="dialog" aria-modal="true" aria-labelledby="c100SettingsTitle">
+          <div class="c100-modal-header">
+            <h3 id="c100SettingsTitle">Cloud Sync (GitHub Gist) &amp; Backup</h3>
+            <button type="button" class="c100-btn c100-btn-sm c100-btn-ghost" onclick="CenturionApp.closeSettingsModal()">✕ Close</button>
+          </div>
+
+          <div class="c100-modal-section">
+            <span class="c100-modal-section-title">GitHub Gist Configuration</span>
+            <p class="c100-help-text">
+              Sync workouts, custom variations, and your 10-week streak between mobile and laptop with zero backend. Create a GitHub Personal Access Token with <code>gist</code> permission only, then paste your existing Gist ID or click <strong>Create New Gist</strong> once.
+            </p>
+
+            <div class="c100-field">
+              <label class="c100-field-label" for="c100GistToken">GitHub Personal Access Token (PAT)</label>
+              <div class="c100-select-row">
+                <input type="password" id="c100GistToken" class="c100-input" placeholder="ghp_... or github_pat_...">
+                <button type="button" id="c100ToggleTokenBtn" class="c100-btn c100-btn-sm" onclick="CenturionApp.toggleTokenVisibility()">Show</button>
+              </div>
+            </div>
+
+            <div class="c100-field">
+              <label class="c100-field-label" for="c100GistId">Gist ID</label>
+              <div class="c100-select-row">
+                <input type="text" id="c100GistId" class="c100-input" placeholder="e.g. a1b2c3d4e5f67890...">
+                <button type="button" class="c100-btn c100-btn-sm" onclick="CenturionApp.createNewGist()">+ Create New Gist</button>
+              </div>
+            </div>
+
+            <div class="c100-field">
+              <label class="c100-field-label" for="c100GistFilename">Gist Filename</label>
+              <input type="text" id="c100GistFilename" class="c100-input" value="centurion-data.json" placeholder="centurion-data.json">
+            </div>
+
+            <div class="c100-modal-actions">
+              <button type="button" class="c100-btn c100-btn-primary" onclick="CenturionApp.saveSettingsAndSync()">Save &amp; Sync</button>
+              <button type="button" class="c100-btn" onclick="CenturionApp.pullFromGist()">↓ Force Pull</button>
+              <button type="button" class="c100-btn" onclick="CenturionApp.pushToGist()">↑ Force Push</button>
+              <button type="button" class="c100-btn c100-btn-danger" onclick="CenturionApp.clearGistCredentials()">Clear</button>
+            </div>
+
+            <div id="c100ModalStatus" class="c100-modal-status"></div>
+          </div>
+
+          <div class="c100-modal-section" style="padding-top: 12px; border-top: 1px solid var(--c100-border);">
+            <span class="c100-modal-section-title">Manual JSON Backup</span>
+            <p class="c100-help-text">Export a full local snapshot of your workout history, custom variations, and 10-week challenge state, or restore from a previous backup file.</p>
+            <div class="c100-modal-actions">
+              <button type="button" class="c100-btn" onclick="CenturionApp.exportBackupJson()">Export Backup (.json)</button>
+              <button type="button" class="c100-btn" onclick="document.getElementById('c100ImportFileInput').click()">Import Backup (.json)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div id="c100Toast" class="c100-toast" role="status" aria-live="polite"></div>
     </section>
 
   </main>
@@ -599,7 +618,7 @@
         renderAllSnooker();
       } else if (toolId === 'tool-gmaps') {
         previewCoordinates();
-      } else if (toolId === 'tool-centurion') {
+      } else if (toolId === 'tool-centurion' && typeof renderAllCenturion === 'function') {
         renderAllCenturion();
       }
     }
@@ -1619,419 +1638,14 @@
       statusEl.textContent = `Exported ${safeFilename}.kml with ${points.length} coordinates! Open it directly in Google Earth.`;
     }
 
-    // --- Tool 3: Centurion Workout Tracker ---
-    let centurionLogs = JSON.parse(localStorage.getItem('centurion_logs') || '[]');
-    let centurionViewDate = new Date();
-
-    const centurionTimers = {
-      pressups: { running: false, elapsedSec: 0, intervalId: null },
-      situps: { running: false, elapsedSec: 0, intervalId: null }
-    };
-
-    function saveCenturionLogs() {
-      localStorage.setItem('centurion_logs', JSON.stringify(centurionLogs));
-    }
-
-    function formatDuration(totalSeconds) {
-      if (totalSeconds === null || totalSeconds === undefined || isNaN(totalSeconds)) return '--:--';
-      const sec = Math.round(totalSeconds);
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    function toDateKey(d) {
-      const yr = d.getFullYear();
-      const mo = String(d.getMonth() + 1).padStart(2, '0');
-      const da = String(d.getDate()).padStart(2, '0');
-      return `${yr}-${mo}-${da}`;
-    }
-
-    function getMondayOfDate(d) {
-      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const day = copy.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
-      const diff = day === 0 ? -6 : 1 - day;
-      copy.setDate(copy.getDate() + diff);
-      return copy;
-    }
-
-    function toggleCenturionTimer(type) {
-      const t = centurionTimers[type];
-      const btnId = type === 'pressups' ? 'puTimerStartBtn' : 'suTimerStartBtn';
-      const dispId = type === 'pressups' ? 'puTimerDisplay' : 'suTimerDisplay';
-      const btn = document.getElementById(btnId);
-
-      if (t.running) {
-        clearInterval(t.intervalId);
-        t.running = false;
-        btn.textContent = 'Resume';
-      } else {
-        t.running = true;
-        btn.textContent = 'Pause';
-        t.intervalId = setInterval(() => {
-          t.elapsedSec++;
-          document.getElementById(dispId).textContent = formatDuration(t.elapsedSec);
-        }, 1000);
-      }
-    }
-
-    function resetCenturionTimer(type) {
-      const t = centurionTimers[type];
-      if (t.intervalId) clearInterval(t.intervalId);
-      t.running = false;
-      t.elapsedSec = 0;
-      const btnId = type === 'pressups' ? 'puTimerStartBtn' : 'suTimerStartBtn';
-      const dispId = type === 'pressups' ? 'puTimerDisplay' : 'suTimerDisplay';
-      document.getElementById(btnId).textContent = 'Start';
-      document.getElementById(dispId).textContent = '00:00';
-    }
-
-    function useCenturionTimer(type) {
-      const t = centurionTimers[type];
-      if (t.running) toggleCenturionTimer(type);
-      const mins = Math.floor(t.elapsedSec / 60);
-      const secs = t.elapsedSec % 60;
-      if (type === 'pressups') {
-        document.getElementById('puMins').value = mins;
-        document.getElementById('puSecs').value = secs;
-      } else {
-        document.getElementById('suMins').value = mins;
-        document.getElementById('suSecs').value = secs;
-      }
-    }
-
-    function logCenturionWorkout(type) {
-      const isPu = type === 'pressups';
-      const dateVal = document.getElementById(isPu ? 'puDate' : 'suDate').value || toDateKey(new Date());
-      const minsVal = parseInt(document.getElementById(isPu ? 'puMins' : 'suMins').value || '0', 10);
-      const secsVal = parseInt(document.getElementById(isPu ? 'puSecs' : 'suSecs').value || '0', 10);
-
-      if (isNaN(minsVal) || isNaN(secsVal) || minsVal < 0 || secsVal < 0 || secsVal > 59) {
-        alert('Please enter valid minutes and seconds (0-59).');
-        return;
-      }
-
-      const totalSeconds = (minsVal * 60) + secsVal;
-      if (totalSeconds <= 0) {
-        alert('Please enter a completion time greater than 0 seconds.');
-        return;
-      }
-
-      centurionLogs.push({
-        id: 'C_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
-        type: type,
-        date: dateVal,
-        seconds: totalSeconds,
-        createdAt: Date.now()
-      });
-
-      saveCenturionLogs();
-      document.getElementById(isPu ? 'puMins' : 'suMins').value = '';
-      document.getElementById(isPu ? 'puSecs' : 'suSecs').value = '';
-      resetCenturionTimer(type);
-      renderAllCenturion();
-    }
-
-    function deleteCenturionLog(id) {
-      if (!confirm('Delete this workout entry?')) return;
-      centurionLogs = centurionLogs.filter(item => item.id !== id);
-      saveCenturionLogs();
-      renderAllCenturion();
-    }
-
-    function clearAllCenturionLogs() {
-      if (!confirm('Reset all Centurion workout logs? This cannot be undone.')) return;
-      centurionLogs = [];
-      saveCenturionLogs();
-      renderAllCenturion();
-    }
-
-    function getWorkoutStats(type) {
-      const list = centurionLogs
-        .filter(item => item.type === type)
-        .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : b.date.localeCompare(a.date)));
-
-      if (list.length === 0) {
-        return { fastest: null, average: null, latest: null, total: 0 };
-      }
-
-      let minSec = Infinity;
-      let sumSec = 0;
-      list.forEach(item => {
-        if (item.seconds < minSec) minSec = item.seconds;
-        sumSec += item.seconds;
-      });
-
-      return {
-        fastest: minSec,
-        average: Math.round(sumSec / list.length),
-        latest: list[0].seconds,
-        total: list.length
-      };
-    }
-
-    function getWeekCounts(mondayDate) {
-      const weekDates = new Set();
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + i);
-        weekDates.add(toDateKey(d));
-      }
-
-      let puCount = 0;
-      let suCount = 0;
-      centurionLogs.forEach(item => {
-        if (weekDates.has(item.date)) {
-          if (item.type === 'pressups') puCount++;
-          else if (item.type === 'situps') suCount++;
-        }
-      });
-
-      return {
-        pressups: puCount,
-        situps: suCount,
-        isSuccessful: puCount >= 4 && suCount >= 4
-      };
-    }
-
-    function countAllSuccessfulWeeks() {
-      const weeksMap = {};
-      centurionLogs.forEach(item => {
-        const parts = item.date.split('-').map(Number);
-        if (parts.length !== 3) return;
-        const d = new Date(parts[0], parts[1] - 1, parts[2]);
-        const monKey = toDateKey(getMondayOfDate(d));
-        if (!weeksMap[monKey]) weeksMap[monKey] = { pressups: 0, situps: 0 };
-        if (item.type === 'pressups') weeksMap[monKey].pressups++;
-        if (item.type === 'situps') weeksMap[monKey].situps++;
-      });
-
-      let successTotal = 0;
-      Object.values(weeksMap).forEach(w => {
-        if (w.pressups >= 4 && w.situps >= 4) successTotal++;
-      });
-      return successTotal;
-    }
-
-    function renderCenturionStats() {
-      const pu = getWorkoutStats('pressups');
-      document.getElementById('puFastest').textContent = formatDuration(pu.fastest);
-      document.getElementById('puAverage').textContent = formatDuration(pu.average);
-      document.getElementById('puLatest').textContent = formatDuration(pu.latest);
-      document.getElementById('puTotal').textContent = pu.total;
-
-      const su = getWorkoutStats('situps');
-      document.getElementById('suFastest').textContent = formatDuration(su.fastest);
-      document.getElementById('suAverage').textContent = formatDuration(su.average);
-      document.getElementById('suLatest').textContent = formatDuration(su.latest);
-      document.getElementById('suTotal').textContent = su.total;
-
-      // Current Week Progress
-      const thisMonday = getMondayOfDate(new Date());
-      const thisWeek = getWeekCounts(thisMonday);
-
-      const puWeekEl = document.getElementById('pressupsWeekCountBadge');
-      puWeekEl.textContent = `This Week: ${thisWeek.pressups} / 4`;
-      puWeekEl.style.color = thisWeek.pressups >= 4 ? 'var(--success)' : 'var(--text-muted)';
-
-      const suWeekEl = document.getElementById('situpsWeekCountBadge');
-      suWeekEl.textContent = `This Week: ${thisWeek.situps} / 4`;
-      suWeekEl.style.color = thisWeek.situps >= 4 ? 'var(--success)' : 'var(--text-muted)';
-
-      const topBadge = document.getElementById('centurionCurrentWeekBadge');
-      if (thisWeek.isSuccessful) {
-        topBadge.innerHTML = `&#10003; SUCCESSFUL WEEK (${thisWeek.pressups}/4 Press Ups &bull; ${thisWeek.situps}/4 Sit Ups)`;
-        topBadge.style.background = 'rgba(34, 197, 94, 0.2)';
-        topBadge.style.borderColor = 'var(--success)';
-        topBadge.style.color = 'var(--success)';
-      } else {
-        topBadge.innerHTML = `This Week: ${thisWeek.pressups}/4 Press Ups &bull; ${thisWeek.situps}/4 Sit Ups`;
-        topBadge.style.background = 'rgba(56, 189, 248, 0.12)';
-        topBadge.style.borderColor = 'var(--primary)';
-        topBadge.style.color = 'var(--primary)';
-      }
-
-      const totalSuccess = countAllSuccessfulWeeks();
-      document.getElementById('centurionTotalSuccessWeeks').textContent = `${totalSuccess} Successful Week${totalSuccess === 1 ? '' : 's'} Total`;
-    }
-
-    function changeCenturionMonth(offset) {
-      if (offset === 0) {
-        centurionViewDate = new Date();
-      } else {
-        centurionViewDate = new Date(centurionViewDate.getFullYear(), centurionViewDate.getMonth() + offset, 1);
-      }
-      renderCenturionCalendar();
-    }
-
-    function renderCenturionCalendar() {
-      const year = centurionViewDate.getFullYear();
-      const month = centurionViewDate.getMonth();
-      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-      document.getElementById('centurionCalendarTitle').textContent = `${monthNames[month]} ${year}`;
-
-      const firstDayOfMonth = new Date(year, month, 1);
-      const lastDayOfMonth = new Date(year, month + 1, 0);
-      const startMonday = getMondayOfDate(firstDayOfMonth);
-
-      // Group logs by date key
-      const logsByDate = {};
-      centurionLogs.forEach(item => {
-        if (!logsByDate[item.date]) logsByDate[item.date] = [];
-        logsByDate[item.date].push(item);
-      });
-
-      const todayKey = toDateKey(new Date());
-      const grid = document.getElementById('centurionCalendarGrid');
-      grid.innerHTML = '';
-
-      let curMonday = new Date(startMonday.getFullYear(), startMonday.getMonth(), startMonday.getDate());
-      while (curMonday <= lastDayOfMonth) {
-        const weekCounts = getWeekCounts(curMonday);
-        const row = document.createElement('div');
-        row.className = 'cal-week-row';
-
-        // Left status cell for the week
-        const statusCell = document.createElement('div');
-        statusCell.className = `cal-week-status ${weekCounts.isSuccessful ? 'success-week' : ''}`;
-        const weekEnd = new Date(curMonday.getFullYear(), curMonday.getMonth(), curMonday.getDate() + 6);
-        const rangeLabel = `${curMonday.getDate()} ${monthNames[curMonday.getMonth()].slice(0, 3)} - ${weekEnd.getDate()} ${monthNames[weekEnd.getMonth()].slice(0, 3)}`;
-
-        statusCell.innerHTML = `
-          <div style="font-weight: 700; font-size: 0.72rem; color: ${weekCounts.isSuccessful ? 'var(--success)' : 'var(--text-muted)'};">
-            ${weekCounts.isSuccessful ? '&#10003; SUCCESSFUL WEEK' : rangeLabel}
-          </div>
-          <div style="display: flex; gap: 6px; font-size: 0.72rem; font-weight: 600;">
-            <span style="color: ${weekCounts.pressups >= 4 ? 'var(--success)' : 'var(--primary)'};">PU: ${weekCounts.pressups}/4</span>
-            <span style="color: var(--text-muted);">&bull;</span>
-            <span style="color: ${weekCounts.situps >= 4 ? 'var(--success)' : 'var(--warning)'};">SU: ${weekCounts.situps}/4</span>
-          </div>
-        `;
-        row.appendChild(statusCell);
-
-        // 7 day cells (Mon - Sun)
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(curMonday.getFullYear(), curMonday.getMonth(), curMonday.getDate() + i);
-          const dKey = toDateKey(d);
-          const isOtherMonth = d.getMonth() !== month;
-          const isToday = dKey === todayKey;
-          const dayLogs = logsByDate[dKey] || [];
-
-          const dayCell = document.createElement('div');
-          dayCell.className = `cal-day-cell ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${weekCounts.isSuccessful ? 'success-day' : ''}`;
-
-          const pillsHtml = dayLogs.map(l => {
-            const label = l.type === 'pressups' ? 'PU' : 'SU';
-            return `<div class="cal-pill ${l.type}" title="${l.type === 'pressups' ? 'Press Ups' : 'Sit Ups'}: ${formatDuration(l.seconds)}">${label} ${formatDuration(l.seconds)}</div>`;
-          }).join('');
-
-          dayCell.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-weight: 700; color: ${isToday ? 'var(--primary)' : 'var(--text-muted)'};">${d.getDate()}</span>
-              ${dayLogs.length > 0 ? `<span style="font-size: 0.65rem; color: var(--success); font-weight: 700;">${dayLogs.length}x</span>` : ''}
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 2px; margin-top: 4px;">
-              ${pillsHtml}
-            </div>
-          `;
-          row.appendChild(dayCell);
-        }
-
-        grid.appendChild(row);
-        curMonday.setDate(curMonday.getDate() + 7);
-      }
-    }
-
-    function renderCenturionHistory() {
-      const filter = document.getElementById('centurionHistoryFilter').value;
-      const tbody = document.getElementById('centurionHistoryBody');
-      const puStats = getWorkoutStats('pressups');
-      const suStats = getWorkoutStats('situps');
-
-      const filtered = centurionLogs
-        .filter(item => filter === 'all' || item.type === filter)
-        .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : b.date.localeCompare(a.date)));
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No workout sessions logged yet.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(item => {
-        const isPu = item.type === 'pressups';
-        const stats = isPu ? puStats : suStats;
-        const isFastest = stats.fastest !== null && item.seconds === stats.fastest;
-        const diff = stats.average !== null ? item.seconds - stats.average : 0;
-        const diffSign = diff > 0 ? `+${formatDuration(diff)}` : diff < 0 ? `-${formatDuration(Math.abs(diff))}` : 'On Avg';
-        const diffColor = diff < 0 ? 'var(--success)' : diff > 0 ? 'var(--danger)' : 'var(--text-muted)';
-
-        return `
-          <tr>
-            <td style="font-weight: 600;">${item.date}</td>
-            <td>
-              <span class="cal-pill ${item.type}" style="font-size: 0.78rem; padding: 3px 8px;">
-                ${isPu ? '1. Press Ups' : '2. Sit Ups'}
-              </span>
-            </td>
-            <td style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: var(--text-main);">
-              ${formatDuration(item.seconds)}
-              ${isFastest ? '<span class="bonus-pill" style="margin-left: 6px;">FASTEST PB</span>' : ''}
-            </td>
-            <td style="font-family: monospace; font-weight: 600; color: ${diffColor};">${diffSign}</td>
-            <td>
-              <button class="btn-danger" style="padding: 4px 8px; font-size: 0.74rem;" onclick="deleteCenturionLog('${item.id}')">Delete</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function exportCenturionJson() {
-      const dataStr = JSON.stringify(centurionLogs, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `centurion_backup_${toDateKey(new Date())}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-    }
-
-    function importCenturionJson(input) {
-      if (!input.files || !input.files[0]) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed)) throw new Error('Invalid backup format');
-          centurionLogs = parsed;
-          saveCenturionLogs();
-          renderAllCenturion();
-          alert(`Restored ${centurionLogs.length} Centurion workout sessions!`);
-        } catch (err) {
-          alert('Failed to import backup: ' + err.message);
-        } finally {
-          input.value = '';
-        }
-      };
-      reader.readAsText(input.files[0]);
-    }
-
-    function renderAllCenturion() {
-      const todayStr = toDateKey(new Date());
-      const puDateEl = document.getElementById('puDate');
-      const suDateEl = document.getElementById('suDate');
-      if (puDateEl && !puDateEl.value) puDateEl.value = todayStr;
-      if (suDateEl && !suDateEl.value) suDateEl.value = todayStr;
-
-      renderCenturionStats();
-      renderCenturionCalendar();
-      renderCenturionHistory();
-    }
-
     renderAllSnooker();
-    renderAllCenturion();
+
+    // Support direct bookmarking to #centurion (e.g. from mobile gym shortcut)
+    if (window.location.hash === '#centurion') {
+      const centurionBtn = document.querySelector('.nav-btn[onclick*="tool-centurion"]');
+      if (centurionBtn) switchTool('tool-centurion', centurionBtn);
+    }
   </script>
+  <script src="app.js"></script>
 </body>
 </html>
