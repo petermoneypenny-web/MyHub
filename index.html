@@ -127,6 +127,7 @@
       <li><button class="nav-btn active" onclick="switchTool('tool-snooker', this)">Snooker League</button></li>
       <li><button class="nav-btn" onclick="switchTool('tool-gmaps', this)">GMaps</button></li>
       <li><button class="nav-btn" onclick="switchTool('tool-centurion', this)">Centurion</button></li>
+      <li><button class="nav-btn" onclick="switchTool('tool-house-hunt', this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path><path d="M9 21v-6h6v6"></path></svg>House Hunt</button></li>
     </ul>
   </aside>
 
@@ -605,6 +606,104 @@
       <div id="c100Toast" class="c100-toast" role="status" aria-live="polite"></div>
     </section>
 
+    <!-- Tool 4: House Hunt AI Property Dashboard -->
+    <section id="tool-house-hunt" class="tool-pane">
+      <div class="card hh-shell">
+        <!-- Header & Actions -->
+        <div class="card-header hh-header">
+          <div>
+            <h2>House Hunt</h2>
+            <p class="desc" style="margin-bottom: 0;">Automated daily UK property tracker scored against your search criteria by FreeLLMAPI.</p>
+          </div>
+          <div class="hh-header-actions">
+            <button type="button" id="hhConfigToggleBtn" class="btn-secondary" aria-expanded="false" onclick="HouseHuntApp.toggleConfigDrawer()">Active Search Parameters</button>
+            <button type="button" class="btn-secondary" onclick="HouseHuntApp.refreshData()">&#8635; Refresh</button>
+          </div>
+        </div>
+
+        <!-- Status Bar Metrics -->
+        <div class="hh-stats-bar">
+          <div class="hh-stat-card">
+            <span class="hh-stat-label">Last AI Scan</span>
+            <span id="hhStatLastScan" class="hh-stat-value hh-stat-sm">Loading...</span>
+          </div>
+          <div class="hh-stat-card">
+            <span class="hh-stat-label">Properties Tracked</span>
+            <span id="hhStatTotal" class="hh-stat-value">0</span>
+          </div>
+          <div class="hh-stat-card">
+            <span class="hh-stat-label">New High Matches Today (7+)</span>
+            <span id="hhStatNewHigh" class="hh-stat-value hh-text-success">0</span>
+          </div>
+          <div class="hh-stat-card">
+            <span class="hh-stat-label">Shortlisted</span>
+            <span id="hhStatShortlisted" class="hh-stat-value hh-text-primary">0</span>
+          </div>
+        </div>
+
+        <!-- Read-only Active Search Parameters Drawer -->
+        <div id="hhConfigPanel" class="hh-config-panel" aria-label="Active Search Parameters">
+          <div id="hhConfigBody" class="hh-config-body">
+            <p class="hh-empty-inline">Loading <code>house_agent/config.json</code>...</p>
+          </div>
+        </div>
+
+        <!-- Filter & Sort Toolbar -->
+        <div class="hh-controls">
+          <div class="hh-controls-row">
+            <div class="hh-segmented" role="group" aria-label="Listing date filter">
+              <button type="button" id="hhToggleAll" class="hh-seg-btn active" onclick="HouseHuntApp.setNewOnly(false)">All Active</button>
+              <button type="button" id="hhToggleNew" class="hh-seg-btn" onclick="HouseHuntApp.setNewOnly(true)">New Today Only</button>
+            </div>
+
+            <div class="hh-control-field">
+              <label for="hhFilterStatus">Status</label>
+              <select id="hhFilterStatus" class="custom-select" onchange="HouseHuntApp.setStatusFilter(this.value)">
+                <option value="all">All Statuses</option>
+                <option value="New">New</option>
+                <option value="Shortlisted">Shortlisted</option>
+                <option value="Dismissed">Dismissed</option>
+              </select>
+            </div>
+
+            <div class="hh-control-field hh-score-field">
+              <label for="hhFilterScore">Min AI Score: <strong id="hhFilterScoreVal">1+</strong></label>
+              <input id="hhFilterScore" type="range" min="1" max="10" step="1" value="1" oninput="HouseHuntApp.setMinScore(this.value)">
+            </div>
+
+            <div class="hh-control-field">
+              <label for="hhSortBy">Sort By</label>
+              <select id="hhSortBy" class="custom-select" onchange="HouseHuntApp.setSortBy(this.value)">
+                <option value="score_desc">Highest AI Score</option>
+                <option value="newest">Newest Found</option>
+                <option value="price_asc">Price (Low to High)</option>
+                <option value="price_desc">Price (High to Low)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="hh-search-row">
+            <input
+              id="hhSearchInput"
+              type="search"
+              class="custom-input hh-search-input"
+              placeholder="Search postcode, street, property type, or AI keywords (e.g. garage, EH10, chain)..."
+              oninput="HouseHuntApp.setSearchQuery(this.value)"
+            >
+            <button type="button" class="clear-btn hh-clear-btn" onclick="HouseHuntApp.resetFilters()">Reset Filters</button>
+          </div>
+        </div>
+
+        <div class="section-title hh-results-bar">
+          <span id="hhResultCount">Loading properties...</span>
+          <span class="hh-local-note">Status overrides (* Shortlisted / Dismissed) persist in your browser's localStorage.</span>
+        </div>
+
+        <!-- Property Cards Grid -->
+        <div id="hhGrid" class="hh-grid"></div>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -620,6 +719,8 @@
         previewCoordinates();
       } else if (toolId === 'tool-centurion' && typeof renderAllCenturion === 'function') {
         renderAllCenturion();
+      } else if (toolId === 'tool-house-hunt' && window.HouseHuntApp) {
+        HouseHuntApp.onOpen();
       }
     }
 
@@ -1640,12 +1741,16 @@
 
     renderAllSnooker();
 
-    // Support direct bookmarking to #centurion (e.g. from mobile gym shortcut)
+    // Support direct bookmarking to #centurion or #house-hunt
     if (window.location.hash === '#centurion') {
       const centurionBtn = document.querySelector('.nav-btn[onclick*="tool-centurion"]');
       if (centurionBtn) switchTool('tool-centurion', centurionBtn);
+    } else if (window.location.hash === '#house-hunt') {
+      const hhBtn = document.querySelector('.nav-btn[onclick*="tool-house-hunt"]');
+      if (hhBtn) switchTool('tool-house-hunt', hhBtn);
     }
   </script>
   <script src="app.js"></script>
+  <script src="house-hunt.js"></script>
 </body>
 </html>

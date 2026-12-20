@@ -1,0 +1,27 @@
+{
+  "locations": [
+    "EH10",
+    "EH14",
+    "EH16",
+    "EH20",
+    "Midlothian"
+  ],
+  "radius_miles": 5,
+  "min_price": 275000,
+  "max_price": 450000,
+  "min_bedrooms": 3,
+  "must_haves": [
+    "Garage or workshop potential (detached or integral garage, or space for a garden studio)",
+    "Private driveway or off-street parking for at least two vehicles",
+    "South- or west-facing rear garden with good privacy",
+    "Modern gas central heating and decent EPC rating (C or above preferred)",
+    "Quiet residential street with reasonable commuter links"
+  ],
+  "deal_breakers": [
+    "Main road traffic noise or backing directly onto a busy railway line",
+    "Leasehold with a short remaining term (under 90 years) or excessive ground rent/factor fees",
+    "Cash-buyers-only, non-standard construction, or major structural defects noted",
+    "No onward chain is strongly preferred (flag long upward chains)",
+    "North-facing enclosed yard with no natural light or zero off-street parking"
+  ]
+}

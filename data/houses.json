@@ -1,0 +1,118 @@
+{
+  "last_run": "2026-12-20T07:00:14Z",
+  "last_run_mode": "seed",
+  "total_tracked": 4,
+  "new_high_scoring_today": 2,
+  "properties": [
+    {
+      "id": "rm-154829103",
+      "portal": "Rightmove",
+      "title": "3 Bed Detached Bungalow with Workshop Garage",
+      "address": "14 Buckstone Terrace, Edinburgh",
+      "postcode": "EH10 6PZ",
+      "price": 425000,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "property_type": "Bungalow",
+      "url": "https://www.rightmove.co.uk/properties/154829103",
+      "image_url": "",
+      "status": "New",
+      "first_seen": "2026-12-20T06:58:12Z",
+      "is_new_today": true,
+      "score": 9,
+      "summary": "Standout match ticking virtually every requirement: detached single-storey plot in quiet EH10 with a powered workshop garage, two-car driveway, and sunny west-facing garden. Offered with no onward chain.",
+      "pros": [
+        "Detached garage with workshop space & power",
+        "Private driveway for 2–3 cars",
+        "West-facing enclosed rear garden",
+        "No onward chain & EPC rating C"
+      ],
+      "red_flags": [
+        "Near top end of £450k budget ceiling"
+      ]
+    },
+    {
+      "id": "zp-68912345",
+      "portal": "Zoopla",
+      "title": "4 Bed Detached Family Home",
+      "address": "7 Juniper Green Gardens, Edinburgh",
+      "postcode": "EH14 5EB",
+      "price": 398000,
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "property_type": "Detached",
+      "url": "https://www.zoopla.co.uk/for-sale/details/68912345",
+      "image_url": "",
+      "status": "New",
+      "first_seen": "2026-12-20T06:55:40Z",
+      "is_new_today": true,
+      "score": 7,
+      "summary": "Solid family home in a sought-after residential pocket with an integral garage, south-facing garden, and spacious rooms well within budget. Slight deduction for a modest seller onward chain and older boiler.",
+      "pros": [
+        "South-facing rear garden with privacy",
+        "Integral single garage & twin driveway",
+        "Quiet cul-de-sac location in EH14"
+      ],
+      "red_flags": [
+        "Seller has a short onward chain",
+        "EPC rating D — boiler nearing replacement"
+      ]
+    },
+    {
+      "id": "otm-41029384",
+      "portal": "OnTheMarket",
+      "title": "3 Bed Semi-Detached Villa",
+      "address": "28 Gilmerton Dykes Road, Edinburgh",
+      "postcode": "EH16 6JN",
+      "price": 315000,
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "property_type": "Semi-Detached",
+      "url": "https://www.onthemarket.com/details/41029384/",
+      "image_url": "",
+      "status": "New",
+      "first_seen": "2026-12-18T07:01:05Z",
+      "is_new_today": false,
+      "score": 5,
+      "summary": "Good value for a 3-bed semi with a driveway and scope to add a timber workshop, though it sits on a busier distributor road with only a single bathroom and small north-east garden.",
+      "pros": [
+        "Well below max budget at £315k",
+        "Driveway parking for two vehicles",
+        "Modern double glazing & gas central heating"
+      ],
+      "red_flags": [
+        "Moderate road noise during peak hours",
+        "North-east facing rear garden",
+        "Single family bathroom only"
+      ]
+    },
+    {
+      "id": "rm-152904811",
+      "portal": "Rightmove",
+      "title": "3 Bed Mid-Terraced House",
+      "address": "112 Lasswade Road, Liberton",
+      "postcode": "EH16 6SU",
+      "price": 289000,
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "property_type": "Terraced",
+      "url": "https://www.rightmove.co.uk/properties/152904811",
+      "image_url": "",
+      "status": "New",
+      "first_seen": "2026-12-17T07:00:49Z",
+      "is_new_today": false,
+      "score": 3,
+      "summary": "Priced attractively for EH16, but triggers multiple deal-breakers including direct main-road frontage, no off-street parking or garage potential, and a shaded courtyard.",
+      "pros": [
+        "Low entry price within budget",
+        "Close to frequent bus links"
+      ],
+      "red_flags": [
+        "Directly on busy main road",
+        "No driveway or garage/workshop space",
+        "Shaded north-facing enclosed yard",
+        "Annual factor fee on communal path"
+      ]
+    }
+  ]
+}

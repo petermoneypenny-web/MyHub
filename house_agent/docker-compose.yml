@@ -1,0 +1,25 @@
+services:
+  house-hunt-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: myhub-house-hunt-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - TZ=UTC
+      - REPO_DIR=/repo
+      - CONFIG_PATH=/repo/house_agent/config.json
+      - HOUSES_DATA_PATH=/repo/data/houses.json
+    volumes:
+      # Mount the full MyHub repository so agent.py can read config.json,
+      # write data/houses.json, and commit/push changes when AUTO_GIT_PUSH=true.
+      - ..:/repo
+      # Optional: uncomment if pushing to GitHub via SSH deploy key instead of GITHUB_TOKEN
+      # - /share/Container/house-hunt/ssh:/root/.ssh:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
