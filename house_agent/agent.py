@@ -532,12 +532,14 @@ def fetch_apify_candidates(config: SearchConfig) -> List[PropertyCandidate]:
     actor_slug = actor_id.replace("/", "~")
     endpoint = f"https://api.apify.com/v2/acts/{actor_slug}/run-sync-get-dataset-items"
     payload = {
-        "locations": config.locations,
-        "radius": config.radius_miles,
+        "searchLocation": config.locations[0] if config.locations else "Baldock",
+        "channel": "BUY",
+        "radius": f"{float(config.radius_miles):.1f}",
         "minPrice": config.min_price,
         "maxPrice": config.max_price,
         "minBedrooms": config.min_bedrooms,
-        "maxItems": 25,
+        "maxResults": 25,
+        "includeDetails": True,
     }
 
     logger.info("Calling Apify actor %s...", actor_id)
@@ -973,6 +975,16 @@ def run_pipeline(
     unseen: List[Tuple[PropertyCandidate, str]] = []
     skipped_dupes = 0
     for cand in candidates:
+        pc_norm = (cand.postcode or "").upper().replace(" ", "")
+        addr_norm = (cand.address or "").lower()
+        title_norm = (cand.title or "").lower()
+        if (
+            "stevenage" in addr_norm
+            or "stevenage" in title_norm
+            or re.match(r"^SG[12](?:\d|$)", pc_norm)
+        ):
+            logger.info("Skipping excluded area (Stevenage/SG1/SG2): %s (%s)", cand.id, cand.postcode or cand.address)
+            continue
         d_hash = compute_dedupe_hash(cand.postcode, cand.price, cand.address)
         if cand.id in known_ids or d_hash in known_hashes:
             skipped_dupes += 1
