@@ -1,9 +1,132 @@
 {
-  "last_run": "2026-12-20T10:48:56Z",
+  "last_run": "2026-12-20T10:56:36Z",
   "last_run_mode": "apify",
-  "total_tracked": 13,
+  "total_tracked": 17,
   "new_high_scoring_today": 1,
   "properties": [
+    {
+      "id": "rm-96531888",
+      "dedupe_hash": "13e0c4519a6e04c6",
+      "portal": "Rightmove",
+      "title": "Haymoor, Letchworth Garden City, SG6 4HS",
+      "address": "Haymoor, Letchworth Garden City, SG6 4HS",
+      "postcode": "SG6 4HS",
+      "price": 550000,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "property_type": "3 bedroom semi-detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/96531888",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/268fe1a85/96531888/268fe1a85d77487522bc722db3a951a4_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-20T10:56:36Z",
+      "is_new_today": true,
+      "score": 3,
+      "summary": "The house meets location, price and bedroom basics but lacks any mention of a fireplace and offers no clear space for a home office or annex, which are deal‑breakers for the buyer.",
+      "pros": [
+        "Within 10‑mile radius of Baldock/SG7",
+        "Price at the top of the buyer’s range",
+        "Three bedrooms and two bathrooms",
+        "Garage and rear garden",
+        "Chain free"
+      ],
+      "red_flags": [
+        "No fireplace or chimney mentioned – a key must‑have and deal‑breaker",
+        "No explicit dedicated office, garden room or outbuilding – limited scope for a man‑cave",
+        "No clear annex or conversion potential highlighted",
+        "Potential leasehold or covenant issues not disclosed"
+      ]
+    },
+    {
+      "id": "rm-96553893",
+      "dedupe_hash": "4a93dc1535efbc1e",
+      "portal": "Rightmove",
+      "title": "Valerian Way, Stotfold, Hitchin",
+      "address": "Valerian Way, Stotfold, Hitchin",
+      "postcode": "SG5 4HG",
+      "price": 425000,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "property_type": "3 bedroom end of terrace house for sale",
+      "url": "https://www.rightmove.co.uk/properties/96553893",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/a9861c42a/96553893/a9861c42a60d18c3c6b8960a9599535a_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-20T10:56:34Z",
+      "is_new_today": true,
+      "score": 6,
+      "summary": "Good price and location but lacks confirmed fireplace and clear annex potential, limiting its fit for the buyer’s must‑haves.",
+      "pros": [
+        "Within 10‑mile radius of Baldock/SG7",
+        "Price within target range",
+        "Freehold ownership",
+        "Three bedrooms meet minimum",
+        "Garage offers conversion potential"
+      ],
+      "red_flags": [
+        "No mention of a working fireplace or chimney – could be a deal‑breaker",
+        "Unclear if there’s space or planning permission for a garden room or annex",
+        "End‑of‑terrace layout may restrict future extensions"
+      ]
+    },
+    {
+      "id": "rm-96544659",
+      "dedupe_hash": "4ad8cca74243d86e",
+      "portal": "Rightmove",
+      "title": "Copthorne, Luton, Bedfordshire, LU2 8RJ",
+      "address": "Copthorne, Luton, Bedfordshire, LU2 8RJ",
+      "postcode": "LU2 8RJ",
+      "price": 450000,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "property_type": "3 bedroom detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/96544659",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/ae14e7b74/96544659/ae14e7b74b0327ab02217a4675d6899c_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-20T10:56:34Z",
+      "is_new_today": true,
+      "score": 2,
+      "summary": "The Luton property meets price and bedroom count but falls short on location, fireplace, and office/annex potential, making it unsuitable for the buyer's core requirements.",
+      "pros": [
+        "Price within target range",
+        "Three bedrooms meet minimum",
+        "Detached house with double garage"
+      ],
+      "red_flags": [
+        "Outside 10‑mile radius of Baldock/SG7",
+        "No fireplace or chimney mentioned (deal‑breaker)",
+        "No dedicated home office or annex potential",
+        "Location not in specified target areas"
+      ]
+    },
+    {
+      "id": "rm-94062264",
+      "dedupe_hash": "5bfad073ab194c22",
+      "portal": "Rightmove",
+      "title": "London Road, Woolmer Green, Hertfordshire, SG3",
+      "address": "London Road, Woolmer Green, Hertfordshire, SG3",
+      "postcode": "SG3 6JE",
+      "price": 365000,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "property_type": "2 bedroom end of terrace house for sale",
+      "url": "https://www.rightmove.co.uk/properties/94062264",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/497ce3a55/94062264/497ce3a550bd4a6be16d31fa9edb9d46_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-20T10:56:32Z",
+      "is_new_today": true,
+      "score": 2,
+      "summary": "While the price and location are acceptable, the two‑bedroom end‑of‑terrace cottage lacks the required bedroom count, fireplace and space for a home office or annex, making it unsuitable.",
+      "pros": [
+        "Within 10‑mile radius of Baldock/SG7",
+        "Price within target range",
+        "Attractive garden and off‑road parking"
+      ],
+      "red_flags": [
+        "Only 2 bedrooms (minimum 3 required)",
+        "No fireplace or chimney – deal‑breaker",
+        "Limited space for office/annex or extensions (end‑of‑terrace)",
+        "Potential leasehold/extension covenants not disclosed"
+      ]
+    },
     {
       "id": "rm-173965055",
       "dedupe_hash": "c42f390d680c2fab",
