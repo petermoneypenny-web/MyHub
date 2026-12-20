@@ -1,27 +1,21 @@
 {
   "locations": [
-    "EH10",
-    "EH14",
-    "EH16",
-    "EH20",
-    "Midlothian"
+    "Baldock, Hertfordshire",
+    "SG7"
   ],
-  "radius_miles": 5,
-  "min_price": 275000,
-  "max_price": 450000,
+  "radius_miles": 10,
+  "min_price": 350000,
+  "max_price": 750000,
   "min_bedrooms": 3,
   "must_haves": [
-    "Garage or workshop potential (detached or integral garage, or space for a garden studio)",
-    "Private driveway or off-street parking for at least two vehicles",
-    "South- or west-facing rear garden with good privacy",
-    "Modern gas central heating and decent EPC rating (C or above preferred)",
-    "Quiet residential street with reasonable commuter links"
+    "Real open fire, wood-burning stove, or working fireplace (or chimney breast with clear potential)",
+    "Dedicated home office, study, garden room, or outbuilding/garage conversion suitable as a man cave",
+    "Existing annex or strong potential to add/convert an annex in a few years (e.g., side plot, large detached garage, loft, or double-storey extension space)"
   ],
   "deal_breakers": [
-    "Main road traffic noise or backing directly onto a busy railway line",
-    "Leasehold with a short remaining term (under 90 years) or excessive ground rent/factor fees",
-    "Cash-buyers-only, non-standard construction, or major structural defects noted",
-    "No onward chain is strongly preferred (flag long upward chains)",
-    "North-facing enclosed yard with no natural light or zero off-street parking"
+    "No fireplace or chimney and no realistic scope to fit a wood burner",
+    "Compact layout or terraced plot with zero space for an office, garden room, or future annex",
+    "Restrictive leasehold or tight covenants preventing outbuildings or extensions",
+    "Heavy main road noise (e.g., backing directly onto the A1(M) or A507)"
   ]
 }
