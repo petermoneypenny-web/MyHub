@@ -5,7 +5,7 @@
   ],
   "radius_miles": 10,
   "min_price": 350000,
-  "max_price": 750000,
+  "max_price": 550000,
   "min_bedrooms": 3,
   "must_haves": [
     "Real open fire, wood-burning stove, or working fireplace (or chimney breast with clear potential)",
@@ -13,6 +13,7 @@
     "Existing annex or strong potential to add/convert an annex in a few years (e.g., side plot, large detached garage, loft, or double-storey extension space)"
   ],
   "deal_breakers": [
+    "Located in Stevenage (SG1, SG2 postcodes or Stevenage town area)",
     "No fireplace or chimney and no realistic scope to fit a wood burner",
     "Compact layout or terraced plot with zero space for an office, garden room, or future annex",
     "Restrictive leasehold or tight covenants preventing outbuildings or extensions",
