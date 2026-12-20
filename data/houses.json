@@ -1,8 +1,8 @@
 {
-  "last_run": "2026-12-20T10:56:36Z",
+  "last_run": "2026-12-20T11:00:19Z",
   "last_run_mode": "apify",
-  "total_tracked": 17,
-  "new_high_scoring_today": 1,
+  "total_tracked": 13,
+  "new_high_scoring_today": 0,
   "properties": [
     {
       "id": "rm-96531888",
@@ -18,53 +18,20 @@
       "url": "https://www.rightmove.co.uk/properties/96531888",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/268fe1a85/96531888/268fe1a85d77487522bc722db3a951a4_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:56:36Z",
+      "first_seen": "2026-12-20T11:00:19Z",
       "is_new_today": true,
-      "score": 3,
-      "summary": "The house meets location, price and bedroom basics but lacks any mention of a fireplace and offers no clear space for a home office or annex, which are deal‑breakers for the buyer.",
+      "score": 4,
+      "summary": "Location and size fit, but lack of a fireplace and unclear annex potential are major drawbacks.",
       "pros": [
         "Within 10‑mile radius of Baldock/SG7",
-        "Price at the top of the buyer’s range",
-        "Three bedrooms and two bathrooms",
-        "Garage and rear garden",
-        "Chain free"
+        "Three bedrooms meet requirement",
+        "Garage offers conversion potential for office or man‑cave",
+        "Rear garden and driveway"
       ],
       "red_flags": [
-        "No fireplace or chimney mentioned – a key must‑have and deal‑breaker",
-        "No explicit dedicated office, garden room or outbuilding – limited scope for a man‑cave",
-        "No clear annex or conversion potential highlighted",
-        "Potential leasehold or covenant issues not disclosed"
-      ]
-    },
-    {
-      "id": "rm-96553893",
-      "dedupe_hash": "4a93dc1535efbc1e",
-      "portal": "Rightmove",
-      "title": "Valerian Way, Stotfold, Hitchin",
-      "address": "Valerian Way, Stotfold, Hitchin",
-      "postcode": "SG5 4HG",
-      "price": 425000,
-      "bedrooms": 3,
-      "bathrooms": 2,
-      "property_type": "3 bedroom end of terrace house for sale",
-      "url": "https://www.rightmove.co.uk/properties/96553893",
-      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/a9861c42a/96553893/a9861c42a60d18c3c6b8960a9599535a_max_476x317.jpeg",
-      "status": "New",
-      "first_seen": "2026-12-20T10:56:34Z",
-      "is_new_today": true,
-      "score": 6,
-      "summary": "Good price and location but lacks confirmed fireplace and clear annex potential, limiting its fit for the buyer’s must‑haves.",
-      "pros": [
-        "Within 10‑mile radius of Baldock/SG7",
-        "Price within target range",
-        "Freehold ownership",
-        "Three bedrooms meet minimum",
-        "Garage offers conversion potential"
-      ],
-      "red_flags": [
-        "No mention of a working fireplace or chimney – could be a deal‑breaker",
-        "Unclear if there’s space or planning permission for a garden room or annex",
-        "End‑of‑terrace layout may restrict future extensions"
+        "No fireplace or chimney mentioned – a deal‑breaker",
+        "Annex/extension potential not evident beyond the garage",
+        "Price is at the top of the buyer’s range"
       ]
     },
     {
@@ -81,50 +48,52 @@
       "url": "https://www.rightmove.co.uk/properties/96544659",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/ae14e7b74/96544659/ae14e7b74b0327ab02217a4675d6899c_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:56:34Z",
+      "first_seen": "2026-12-20T11:00:18Z",
       "is_new_today": true,
       "score": 2,
-      "summary": "The Luton property meets price and bedroom count but falls short on location, fireplace, and office/annex potential, making it unsuitable for the buyer's core requirements.",
+      "summary": "The house meets price and bedroom count but fails key location, fireplace and annex criteria, making it unsuitable.",
       "pros": [
-        "Price within target range",
-        "Three bedrooms meet minimum",
-        "Detached house with double garage"
+        "Price within budget",
+        "Three bedrooms",
+        "Detached with double garage",
+        "Countryside setting"
       ],
       "red_flags": [
         "Outside 10‑mile radius of Baldock/SG7",
-        "No fireplace or chimney mentioned (deal‑breaker)",
-        "No dedicated home office or annex potential",
-        "Location not in specified target areas"
+        "No fireplace or chimney mentioned",
+        "No dedicated office or annex potential",
+        "Location not in target area (LU2, not Hertfordshire)"
       ]
     },
     {
-      "id": "rm-94062264",
-      "dedupe_hash": "5bfad073ab194c22",
+      "id": "rm-96553893",
+      "dedupe_hash": "4a93dc1535efbc1e",
       "portal": "Rightmove",
-      "title": "London Road, Woolmer Green, Hertfordshire, SG3",
-      "address": "London Road, Woolmer Green, Hertfordshire, SG3",
-      "postcode": "SG3 6JE",
-      "price": 365000,
-      "bedrooms": 2,
-      "bathrooms": 1,
-      "property_type": "2 bedroom end of terrace house for sale",
-      "url": "https://www.rightmove.co.uk/properties/94062264",
-      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/497ce3a55/94062264/497ce3a550bd4a6be16d31fa9edb9d46_max_476x317.jpeg",
+      "title": "Valerian Way, Stotfold, Hitchin",
+      "address": "Valerian Way, Stotfold, Hitchin",
+      "postcode": "SG5 4HG",
+      "price": 425000,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "property_type": "3 bedroom end of terrace house for sale",
+      "url": "https://www.rightmove.co.uk/properties/96553893",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/a9861c42a/96553893/a9861c42a60d18c3c6b8960a9599535a_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:56:32Z",
+      "first_seen": "2026-12-20T11:00:17Z",
       "is_new_today": true,
-      "score": 2,
-      "summary": "While the price and location are acceptable, the two‑bedroom end‑of‑terrace cottage lacks the required bedroom count, fireplace and space for a home office or annex, making it unsuitable.",
+      "score": 4,
+      "summary": "The property meets price, bedroom count and is freehold, but lacks a confirmed fireplace and dedicated office/garden space, and its terraced layout offers limited scope for an annex, making it a weak match.",
       "pros": [
-        "Within 10‑mile radius of Baldock/SG7",
-        "Price within target range",
-        "Attractive garden and off‑road parking"
+        "Price of £425,000 falls within the £350k‑£550k range",
+        "Freehold ownership",
+        "Three bedrooms meet the minimum requirement",
+        "Garage present, providing potential conversion space"
       ],
       "red_flags": [
-        "Only 2 bedrooms (minimum 3 required)",
-        "No fireplace or chimney – deal‑breaker",
-        "Limited space for office/annex or extensions (end‑of‑terrace)",
-        "Potential leasehold/extension covenants not disclosed"
+        "No mention of a real open fire, wood‑burning stove or working fireplace",
+        "No dedicated home office, study, garden room or clear conversion path for a man cave",
+        "Terraced layout with limited space for an annex or future conversion",
+        "Potential need for planning permission to add an annex or convert the garage"
       ]
     },
     {
@@ -141,20 +110,21 @@
       "url": "https://www.rightmove.co.uk/properties/173965055",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/a25bf9eff/173965055/a25bf9eff5ee3754bfa486ef83fb7e87_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:48:56Z",
+      "first_seen": "2026-12-20T11:00:04Z",
       "is_new_today": true,
-      "score": 7,
-      "summary": "The property meets most criteria – price, bedroom count, and strong extension potential – but the absence of any confirmed fireplace and the postcode not being SG7 are notable concerns.",
+      "score": 6,
+      "summary": "The home fits the price, bedroom, and space requirements and shows strong extension potential, but the location is outside the preferred SG7 area and the fireplace requirement is unconfirmed.",
       "pros": [
-        "Price of £500,000 falls comfortably within the £350k‑£750k range",
-        "Three bedrooms satisfy the minimum requirement",
-        "Generous plot with large driveway, garage and garden provides space for a home office or garden room conversion",
-        "Extension potential (STPP) and existing garage suggest scope for a future annex or double‑storey extension"
+        "Price £500k within £350k‑£550k range",
+        "3 bedrooms meeting minimum requirement",
+        "Generous plot with large driveway, garage and garden providing space for a home office or man‑cave conversion",
+        "Extension potential (STPP) and existing garage for future annex or conversion",
+        "Likely freehold semi‑detached property"
       ],
       "red_flags": [
-        "No explicit mention of a real open fire, wood‑burning stove or chimney breast; fireplace requirement is uncertain",
-        "Postcode SG5 rather than SG7, though still within a 10‑mile radius of Baldock",
-        "Garage could serve as a study, but no dedicated office space is confirmed"
+        "Postcode SG5 rather than target SG7 (though within 10‑mile radius)",
+        "No explicit mention of a real open fire, wood‑burning stove or chimney breast",
+        "Unclear if there is realistic scope to install a wood burner"
       ]
     },
     {
@@ -171,20 +141,21 @@
       "url": "https://www.rightmove.co.uk/properties/96566946",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/375c790a1/96566946/375c790a1aa5ca308297a7961bc60c29_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:48:40Z",
+      "first_seen": "2026-12-20T10:59:52Z",
       "is_new_today": true,
-      "score": 3,
-      "summary": "The property fails key location and fireplace requirements and lacks a dedicated office or annex potential, making it a poor fit despite being within price and bedroom range.",
+      "score": 2,
+      "summary": "The property fails key location and must‑have criteria – it is outside the target area, lacks a fireplace or clear conversion potential, and provides no dedicated office or annex space despite meeting bedroom and price requirements.",
       "pros": [
-        "Price £415,000 is within the £350k‑£750k range",
-        "3 bedrooms meets minimum requirement",
-        "Semi-detached with private rear garden"
+        "Price £415k within £350k‑£550k range",
+        "3 bedrooms meet minimum requirement",
+        "Not in Stevenage (deal‑breaker avoided)"
       ],
       "red_flags": [
-        "Located in MK45, outside target Baldock/SG7 area and likely beyond 10‑mile radius",
-        "No mention of a real open fire, wood‑burning stove or functional fireplace",
-        "No indication of a dedicated home office, study or convertible outbuilding",
-        "No visible annex or clear conversion potential for future addition"
+        "Located in MK45, far outside the 10‑mile radius of Baldock/SG7",
+        "No fireplace or chimney mentioned, no realistic scope for a wood‑burner",
+        "No dedicated office, study, garden room or outbuilding indicated",
+        "No evidence of existing annex or conversion potential",
+        "Potential for main‑road noise not assessed"
       ]
     },
     {
@@ -201,21 +172,21 @@
       "url": "https://www.rightmove.co.uk/properties/174183698",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/966dba418/174183698/966dba418c6b0709cce532921b238c21_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:48:32Z",
+      "first_seen": "2026-12-20T10:59:43Z",
       "is_new_today": true,
-      "score": 2,
-      "summary": "The property fails several must-haves: only 2 bedrooms (needs 3), no confirmed fireplace or wood-burning stove, no dedicated office or annex potential, and it is located outside the SG7 target area.",
+      "score": 3,
+      "summary": "The property fails key requirements with only two bedrooms, uncertain fireplace provision and no clear office or annex potential, despite being within price range and the 10‑mile radius.",
       "pros": [
-        "Price of £525,000 is within the £350k‑£750k range",
+        "Price £525k within £350k‑£550k range",
         "Detached bungalow with private garden and countryside views",
         "No upward chain"
       ],
       "red_flags": [
-        "Only 2 bedrooms, below the required minimum of 3",
-        "No mention of a real open fire, wood‑burning stove or functional fireplace",
-        "No dedicated home office, study, garden room or suitable outbuilding for a man cave",
-        "No clear evidence of existing annex or strong conversion potential",
-        "Postcode SG5 3LX is outside the SG7 target area and not near Baldock"
+        "Only 2 bedrooms vs required minimum 3",
+        "Fireplace not confirmed; no mention of real open fire or wood‑burning stove",
+        "No dedicated office, study or garden room space identified",
+        "No evidence of annex or conversion potential",
+        "Located in SG5 rather than target Baldock or SG7"
       ]
     },
     {
@@ -232,81 +203,20 @@
       "url": "https://www.rightmove.co.uk/properties/96582486",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/60d4e78b8/96582486/60d4e78b86d1faf84316e80f6135337c_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:48:23Z",
+      "first_seen": "2026-12-20T10:59:29Z",
       "is_new_today": true,
       "score": 4,
-      "summary": "The property meets price and bedroom requirements but is located outside the preferred Baldock/SG7 area and lacks a confirmed fireplace, making it a weak fit.",
+      "summary": "The property fails the location requirement and lacks a confirmed fireplace and dedicated office space, despite being within price and bedroom criteria.",
       "pros": [
-        "Price within target range",
+        "Price within budget",
         "4 bedrooms",
-        "Detached with double garage offering conversion potential",
-        "Located near countryside walking distance"
+        "Detached house with double garage that could be converted",
+        "Rural surroundings near Hertfordshire countryside"
       ],
       "red_flags": [
-        "Outside target location (LU2 not Baldock/SG7)",
-        "No confirmed fireplace or chimney",
-        "Unclear annex or future extension potential"
-      ]
-    },
-    {
-      "id": "rm-167376635",
-      "dedupe_hash": "58348d97f7158203",
-      "portal": "Rightmove",
-      "title": "Pasque Close,\r\nTherfield,\r\nSG8 9QE",
-      "address": "Pasque Close,\r\nTherfield,\r\nSG8 9QE",
-      "postcode": "SG8 9QE",
-      "price": 649950,
-      "bedrooms": 3,
-      "bathrooms": 3,
-      "property_type": "3 bedroom semi-detached house for sale",
-      "url": "https://www.rightmove.co.uk/properties/167376635",
-      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/f465d7872/167376635/f465d78726f111c3e753bf325efa84af_max_476x317.png",
-      "status": "New",
-      "first_seen": "2026-12-20T10:48:14Z",
-      "is_new_today": true,
-      "score": 2,
-      "summary": "The property fails the location requirement (SG8 vs SG7/Baldock) and lacks the essential fireplace, dedicated office space, and annex potential that the buyer must have.",
-      "pros": [
-        "Price of £649,950 falls within the £350k‑£750k range",
-        "Provides 3 bedrooms as required"
-      ],
-      "red_flags": [
-        "Located in SG8 postcode, not in target Baldock/SG7 area",
-        "No mention of a real open fire, wood‑burning stove or functional fireplace",
-        "No dedicated home office, study, garden room or suitable outbuilding/garage conversion",
-        "No existing annex or clear conversion potential for a future annex"
-      ]
-    },
-    {
-      "id": "rm-167377496",
-      "dedupe_hash": "b9d894827d5d9cd8",
-      "portal": "Rightmove",
-      "title": "Pasque Close,\r\nTherfield,\r\nSG8 9QE",
-      "address": "Pasque Close,\r\nTherfield,\r\nSG8 9QE",
-      "postcode": "SG8 9QE",
-      "price": 679000,
-      "bedrooms": 3,
-      "bathrooms": 3,
-      "property_type": "3 bedroom semi-detached house for sale",
-      "url": "https://www.rightmove.co.uk/properties/167377496",
-      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/f1f0df4aa/167377496/f1f0df4aa2ab5afbbfe3814b161a66df_max_476x317.png",
-      "status": "New",
-      "first_seen": "2026-12-20T10:48:06Z",
-      "is_new_today": true,
-      "score": 3,
-      "summary": "The home meets price, bedroom count and is likely freehold within the 10‑mile radius, but it lacks a fireplace, dedicated office space and annex potential, failing key must‑haves.",
-      "pros": [
-        "Price £679,000 within £350k‑£750k range",
-        "3 bedrooms meeting minimum requirement",
-        "Semi‑detached freehold property",
-        "Large open‑plan ground floor and en‑suite bathrooms",
-        "Covered car port at the property"
-      ],
-      "red_flags": [
-        "No mention of a real open fire, wood‑burning stove or working fireplace/chimney breast",
-        "No dedicated home office, study, garden room or outbuilding suitable for a man cave",
-        "No existing annex or clear conversion potential for a future annex",
-        "Uncertain location – postcode SG8 9QE may be outside the preferred SG7/Baldock area"
+        "Located outside the 10‑mile radius of Baldock/SG7",
+        "No fireplace or chimney mentioned",
+        "No explicit dedicated office, study, garden room or annex potential"
       ]
     },
     {
@@ -323,21 +233,21 @@
       "url": "https://www.rightmove.co.uk/properties/96583488",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/8a1703351/96583488/8a1703351b75530f9e73350ecc436ecd_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:47:53Z",
+      "first_seen": "2026-12-20T10:59:18Z",
       "is_new_today": true,
-      "score": 3,
-      "summary": "The property meets price and bedroom requirements but lacks a fireplace, dedicated office space and annex potential, failing several must‑haves and a deal‑breaker.",
+      "score": 2,
+      "summary": "The property meets price, size and distance criteria but lacks the required fireplace, office/annex potential and sits in the Stevenage area, a clear deal‑breaker.",
       "pros": [
-        "Price within budget",
-        "3 bedrooms",
-        "Semi‑detached with modern finishes",
-        "Solar panels and EV charger"
+        "Within price range",
+        "Three bedrooms meet minimum",
+        "Modern new‑build with solar panels and EV charger",
+        "Within 10‑mile radius of Baldock"
       ],
       "red_flags": [
-        "No fireplace or chimney",
-        "No dedicated office/study space",
-        "No annex or conversion potential",
-        "Unclear layout and covenant restrictions"
+        "No fireplace or chimney mentioned – fails must‑have",
+        "No dedicated home office, garden room or annex potential evident",
+        "Located in Stevenage (SG5) – likely a deal‑breaker per criteria",
+        "Unclear leasehold/covenants for future extensions"
       ]
     },
     {
@@ -354,84 +264,21 @@
       "url": "https://www.rightmove.co.uk/properties/96593523",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/e5b8be565/96593523/e5b8be565b4e7bb335392b901c285051_max_476x317.png",
       "status": "New",
-      "first_seen": "2026-12-20T10:47:39Z",
+      "first_seen": "2026-12-20T10:59:17Z",
       "is_new_today": true,
       "score": 2,
-      "summary": "The property falls outside the desired 10‑mile radius of Baldock/SG7 and lacks any mention of a fireplace or dedicated office/annex potential, making it unsuitable for the buyer’s core requirements.",
+      "summary": "The Luton property meets price and bedroom count but falls short on location, fireplace, and office/annex potential, making it unsuitable for the buyer.",
       "pros": [
-        "Price within budget (£500k)",
+        "Price within target range",
         "Four bedrooms exceed minimum",
-        "Detached house with double garage"
+        "Detached with double garage",
+        "No onward chain"
       ],
       "red_flags": [
-        "Located in Luton, beyond 10‑mile radius from target area",
-        "No fireplace or chimney referenced",
-        "No dedicated home office, garden room or annex indicated",
-        "Unclear annex conversion potential"
-      ]
-    },
-    {
-      "id": "rm-96594816",
-      "dedupe_hash": "729722d2c9e098f7",
-      "portal": "Rightmove",
-      "title": "Litlington, Royston, SG8",
-      "address": "Litlington, Royston, SG8",
-      "postcode": "SG8 0QR",
-      "price": 650000,
-      "bedrooms": 3,
-      "bathrooms": 1,
-      "property_type": "3 bedroom detached house for sale",
-      "url": "https://www.rightmove.co.uk/properties/96594816",
-      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/fcc6d7dfc/96594816/fcc6d7dfc5f8c8e07f454dcb277740ae_max_476x317.jpeg",
-      "status": "New",
-      "first_seen": "2026-12-20T10:47:38Z",
-      "is_new_today": true,
-      "score": 5,
-      "summary": "The house meets the basic location, price and bedroom criteria but lacks confirmed fireplace, office space or annex potential, which are key must‑haves.",
-      "pros": [
-        "Within 10‑mile radius of Baldock/SG7",
-        "Price £650k sits comfortably in the £350‑£750k range",
-        "Detached 3‑bedroom layout",
-        "Likely freehold with no obvious restrictive covenants",
-        "Peaceful village setting with good rail links to London"
-      ],
-      "red_flags": [
-        "No explicit mention of a working fireplace or chimney – could be a deal‑breaker",
-        "No dedicated home office, garden room or outbuilding noted",
-        "No clear existing annex or obvious conversion potential",
-        "Limited information on plot size or extension space for future annex",
-        "Potentially limited internal layout details – may be compact"
-      ]
-    },
-    {
-      "id": "rm-96596871",
-      "dedupe_hash": "7bba6dc9fa9cce40",
-      "portal": "Rightmove",
-      "title": "Meadow View, Buntingford",
-      "address": "Meadow View, Buntingford",
-      "postcode": "SG9 9SQ",
-      "price": 729995,
-      "bedrooms": 4,
-      "bathrooms": 3,
-      "property_type": "4 bedroom detached house for sale",
-      "url": "https://www.rightmove.co.uk/properties/96596871",
-      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/99b584c8e/96596871/99b584c8e3a0f8164b648b93adecc4fc_max_476x317.jpeg",
-      "status": "New",
-      "first_seen": "2026-12-20T10:47:37Z",
-      "is_new_today": true,
-      "score": 5,
-      "summary": "The house meets the basic location, size and price criteria but lacks clear evidence of a fireplace and dedicated office/annex potential, which are key must‑haves.",
-      "pros": [
-        "Within 10‑mile radius of Baldock/SG7",
-        "Four bedrooms and three baths",
-        "Detached with ample driveway parking",
-        "Quiet, no passing traffic"
-      ],
-      "red_flags": [
-        "No mention of a working fireplace or chimney – could be a deal‑breaker",
-        "No obvious home office, garden room or outbuilding described",
-        "Unclear if there is scope for an annex or conversion",
-        "Price is at the top of the buyer’s range"
+        "Outside 10‑mile radius from Baldock/SG7",
+        "No fireplace or chimney mentioned (deal‑breaker)",
+        "No dedicated home office/garden room or annex potential",
+        "Potentially limited outbuilding space"
       ]
     },
     {
@@ -448,21 +295,20 @@
       "url": "https://www.rightmove.co.uk/properties/96599100",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/1f39bdff7/96599100/1f39bdff7d0e39ecac9f9b60014648fe_max_476x317.png",
       "status": "New",
-      "first_seen": "2026-12-20T10:47:36Z",
+      "first_seen": "2026-12-20T10:59:16Z",
       "is_new_today": true,
       "score": 2,
-      "summary": "Location and price fit, but fails on bedroom count and key must‑haves, making it unsuitable.",
+      "summary": "Fails key criteria with only two bedrooms and no evident fireplace or space for an office/annex, despite being within the desired area and price.",
       "pros": [
         "Within 10‑mile radius of Baldock",
-        "Price well within budget",
-        "Well‑presented end‑of‑terrace"
+        "Price comfortably inside the buyer's budget"
       ],
       "red_flags": [
-        "Only 2 bedrooms (minimum 3 required)",
-        "Likely no fireplace or chimney",
-        "Compact end‑terrace layout limits office/annex potential",
-        "Potential leasehold restrictions unknown",
-        "No obvious space for garden room or man‑cave"
+        "Only 2 bedrooms (minimum required is 3)",
+        "No mention of a fireplace or chimney – likely a deal‑breaker",
+        "Compact end‑of‑terrace layout limits space for a home office or garden room",
+        "No obvious annex or conversion potential",
+        "Potential leasehold restrictions not disclosed"
       ]
     },
     {
@@ -479,19 +325,20 @@
       "url": "https://www.rightmove.co.uk/properties/96605013",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/1a362df98/96605013/1a362df98b472dcbe09945f7bd2d9cf9_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:47:35Z",
+      "first_seen": "2026-12-20T10:59:15Z",
       "is_new_today": true,
       "score": 2,
-      "summary": "The property falls short on almost all key criteria – wrong location, only two bedrooms and no evident fireplace or space for a home office/annex.",
+      "summary": "The property falls short on almost every critical criterion – wrong location, only two bedrooms, no fireplace and no evident space for an office or annex.",
       "pros": [
-        "Price is within the buyer's budget"
+        "Price sits comfortably within the buyer's budget"
       ],
       "red_flags": [
         "Located outside the 10‑mile radius of Baldock/SG7",
-        "Only 2 bedrooms (minimum required is 3)",
-        "No fireplace or chimney mentioned",
-        "No dedicated office, garden room or annex potential",
-        "Compact semi‑detached layout likely limits future extensions"
+        "Only 2 bedrooms, below the 3‑bedroom minimum",
+        "No fireplace or chimney, violating a must‑have and a deal‑breaker",
+        "Likely compact semi‑detached layout with limited space for a home office or garden room",
+        "No clear annex or conversion potential",
+        "Potential leasehold restrictions not disclosed"
       ]
     },
     {
@@ -508,21 +355,51 @@
       "url": "https://www.rightmove.co.uk/properties/96611448",
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/13cde7e6c/96611448/13cde7e6c9443e1556829f2eb8dc95d9_max_476x317.jpeg",
       "status": "New",
-      "first_seen": "2026-12-20T10:47:34Z",
+      "first_seen": "2026-12-20T10:59:14Z",
       "is_new_today": true,
-      "score": 3,
-      "summary": "The house meets price and bedroom criteria and is within the 10‑mile radius, but it lacks a fireplace and any clear space for a dedicated office or annex, which are deal‑breakers.",
+      "score": 5,
+      "summary": "Good location, price and size, but lacks a confirmed fireplace and clear annex potential, which are key must‑haves.",
       "pros": [
-        "Price £500k sits comfortably in the buyer’s range",
+        "Within 10‑mile radius of Baldock/SG7",
+        "Price £500k sits comfortably in the £350‑£550k range",
         "Four bedrooms exceed the minimum requirement",
-        "Garage and rear garden provide some scope for conversion",
-        "Located within ~5‑6 miles of Baldock/SG7"
+        "Garage and rear garden offer conversion possibilities"
       ],
       "red_flags": [
-        "No mention of a fireplace or chimney – a primary deal‑breaker",
-        "No dedicated home office, garden room or outbuilding evident",
-        "End‑of‑terrace layout may restrict future annex or extension potential",
-        "Location is SG5, not the preferred SG7, though still within the 10‑mile radius"
+        "No fireplace or chimney mentioned – a core must‑have",
+        "Annex/extension potential not evident beyond the garage",
+        "End‑of‑terrace layout may limit space for a sizable outbuilding or double‑storey extension"
+      ]
+    },
+    {
+      "id": "rm-96565224",
+      "dedupe_hash": "85b02fde9a98d675",
+      "portal": "Rightmove",
+      "title": "Bracklesham Gardens, Luton, LU2",
+      "address": "Bracklesham Gardens, Luton, LU2",
+      "postcode": "LU2 8QL",
+      "price": 390000,
+      "bedrooms": 4,
+      "bathrooms": 1,
+      "property_type": "4 bedroom house for sale",
+      "url": "https://www.rightmove.co.uk/properties/96565224",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/cd320e9c5/96565224/cd320e9c5c0e43e3a618c14c74c31d33_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-20T10:59:13Z",
+      "is_new_today": true,
+      "score": 2,
+      "summary": "The Luton house meets price and bedroom count but fails key location and must‑have criteria, notably lacking a fireplace and any clear space for an office or annex.",
+      "pros": [
+        "Price within target range",
+        "Four bedrooms exceed minimum",
+        "Quiet cul‑de‑sac location",
+        "Close to schools and transport"
+      ],
+      "red_flags": [
+        "Outside 10‑mile radius of Baldock/SG7 target area",
+        "No fireplace or chimney mentioned (deal‑breaker)",
+        "No evident dedicated office, garden room or annex potential",
+        "Not in the specified SG7 postcode"
       ]
     }
   ]
