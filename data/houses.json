@@ -1,9 +1,104 @@
 {
-  "last_run": "2026-12-20T07:00:14Z",
-  "last_run_mode": "seed",
-  "total_tracked": 4,
-  "new_high_scoring_today": 2,
+  "last_run": "2026-12-20T10:07:20Z",
+  "last_run_mode": "mock",
+  "total_tracked": 7,
+  "new_high_scoring_today": 4,
   "properties": [
+    {
+      "id": "otm-77309812",
+      "dedupe_hash": "f36b5c89adcf1a68",
+      "portal": "OnTheMarket",
+      "title": "3 Bed Terraced House Near A701",
+      "address": "91 Straiton Road, Loanhead",
+      "postcode": "EH20 9NQ",
+      "price": 285000,
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "property_type": "Terraced",
+      "url": "https://www.onthemarket.com/details/77309812/",
+      "image_url": "",
+      "status": "New",
+      "first_seen": "2026-12-20T10:07:20Z",
+      "is_new_today": true,
+      "score": 2,
+      "summary": "The property fails most must-haves and several deal-breakers, making it unsuitable despite meeting price and bedroom count.",
+      "pros": [
+        "Price £285k within target range",
+        "3 bedrooms meet minimum requirement",
+        "Located in EH20 postcode"
+      ],
+      "red_flags": [
+        "Directly fronts busy A701 main road causing traffic noise",
+        "Only on‑street parking, no private driveway for two vehicles",
+        "North‑facing compact courtyard with limited natural light",
+        "EPC band D (below preferred C)",
+        "Leasehold with shared factor fees for communal grounds",
+        "No garage or workshop space"
+      ]
+    },
+    {
+      "id": "zp-88201554",
+      "dedupe_hash": "19d791e4f05440ee",
+      "portal": "Zoopla",
+      "title": "3 Bed Semi-Detached Home on Quiet Crescent",
+      "address": "42 Pentland Drive, Currie",
+      "postcode": "EH14 5NA",
+      "price": 329000,
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "property_type": "Semi-Detached",
+      "url": "https://www.zoopla.co.uk/for-sale/details/88201554",
+      "image_url": "",
+      "status": "New",
+      "first_seen": "2026-12-20T10:07:12Z",
+      "is_new_today": true,
+      "score": 9,
+      "summary": "The property ticks almost every box – right location, price, size and key amenities – with only a minor concern over a short onward chain.",
+      "pros": [
+        "Located in target postcode EH14",
+        "Price well within budget",
+        "3 bedrooms meet requirement",
+        "Integral garage plus two‑car driveway",
+        "South‑facing garden with privacy",
+        "EPC band C and likely modern gas heating",
+        "Quiet residential street with good bus links"
+      ],
+      "red_flags": [
+        "Seller is in a small onward chain, which could introduce a slight delay"
+      ]
+    },
+    {
+      "id": "rm-99100421",
+      "dedupe_hash": "81a73857149d10f6",
+      "portal": "Rightmove",
+      "title": "4 Bed Detached House with Double Garage",
+      "address": "18 Comiston Springs Avenue, Edinburgh",
+      "postcode": "EH10 6PE",
+      "price": 435000,
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "property_type": "Detached",
+      "url": "https://www.rightmove.co.uk/properties/99100421",
+      "image_url": "",
+      "status": "New",
+      "first_seen": "2026-12-20T10:07:11Z",
+      "is_new_today": true,
+      "score": 9,
+      "summary": "The property meets all the buyer’s must‑haves and sits comfortably within budget and location criteria, offering excellent garage/workshop space and ample off‑street parking.",
+      "pros": [
+        "Located in target postcode EH10",
+        "Price £435,000 within the £275k‑£450k range",
+        "4 bedrooms (exceeds minimum)",
+        "Detached double garage with inspection pit – ideal workshop",
+        "Block‑paved driveway for 3 cars – meets off‑street parking need",
+        "West‑facing rear garden with privacy",
+        "Modern Worcester Bosch combi boiler and EPC rating C",
+        "Quiet cul‑de‑sac – low traffic noise"
+      ],
+      "red_flags": [
+        "Commute links not detailed in the listing"
+      ]
+    },
     {
       "id": "rm-154829103",
       "portal": "Rightmove",
@@ -29,7 +124,8 @@
       ],
       "red_flags": [
         "Near top end of £450k budget ceiling"
-      ]
+      ],
+      "dedupe_hash": "8292e4068b14bd3d"
     },
     {
       "id": "zp-68912345",
@@ -56,7 +152,8 @@
       "red_flags": [
         "Seller has a short onward chain",
         "EPC rating D — boiler nearing replacement"
-      ]
+      ],
+      "dedupe_hash": "a1707bfc174d7c43"
     },
     {
       "id": "otm-41029384",
@@ -84,7 +181,8 @@
         "Moderate road noise during peak hours",
         "North-east facing rear garden",
         "Single family bathroom only"
-      ]
+      ],
+      "dedupe_hash": "9170fe4d00a8aa4d"
     },
     {
       "id": "rm-152904811",
@@ -112,7 +210,8 @@
         "No driveway or garage/workshop space",
         "Shaded north-facing enclosed yard",
         "Annual factor fee on communal path"
-      ]
+      ],
+      "dedupe_hash": "ce2b50759408b644"
     }
   ]
 }
