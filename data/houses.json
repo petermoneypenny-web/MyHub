@@ -1,9 +1,38 @@
 {
-  "last_run": "2026-12-20T11:00:19Z",
+  "last_run": "2026-12-21T07:00:18Z",
   "last_run_mode": "apify",
-  "total_tracked": 13,
+  "total_tracked": 14,
   "new_high_scoring_today": 0,
   "properties": [
+    {
+      "id": "rm-95373162",
+      "dedupe_hash": "a520669ba3869cdd",
+      "portal": "Rightmove",
+      "title": "Desborow Lane, \r\nRoyston,\r\nSG8 7FW",
+      "address": "Desborow Lane, \r\nRoyston,\r\nSG8 7FW",
+      "postcode": "SG8 7FW",
+      "price": 419995,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "property_type": "3 bedroom detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/95373162",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/c9eb63e0c/95373162/c9eb63e0c85651c9f314c7c3fbcde0f3_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-21T07:00:18Z",
+      "is_new_today": true,
+      "score": 5,
+      "summary": "Decent location and price but lacks confirmed fireplace and clear annex/office space, making it a borderline fit.",
+      "pros": [
+        "Within 10‑mile radius of Baldock/SG7",
+        "Price well inside target range",
+        "Detached three‑bedroom layout"
+      ],
+      "red_flags": [
+        "No explicit fireplace or chimney – key must‑have",
+        "No clear dedicated home office or garden room stated",
+        "No obvious annex or conversion potential mentioned"
+      ]
+    },
     {
       "id": "rm-96531888",
       "dedupe_hash": "13e0c4519a6e04c6",
@@ -19,7 +48,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/268fe1a85/96531888/268fe1a85d77487522bc722db3a951a4_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T11:00:19Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 4,
       "summary": "Location and size fit, but lack of a fireplace and unclear annex potential are major drawbacks.",
       "pros": [
@@ -49,7 +78,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/ae14e7b74/96544659/ae14e7b74b0327ab02217a4675d6899c_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T11:00:18Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 2,
       "summary": "The house meets price and bedroom count but fails key location, fireplace and annex criteria, making it unsuitable.",
       "pros": [
@@ -80,7 +109,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/a9861c42a/96553893/a9861c42a60d18c3c6b8960a9599535a_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T11:00:17Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 4,
       "summary": "The property meets price, bedroom count and is freehold, but lacks a confirmed fireplace and dedicated office/garden space, and its terraced layout offers limited scope for an annex, making it a weak match.",
       "pros": [
@@ -111,7 +140,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/a25bf9eff/173965055/a25bf9eff5ee3754bfa486ef83fb7e87_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T11:00:04Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 6,
       "summary": "The home fits the price, bedroom, and space requirements and shows strong extension potential, but the location is outside the preferred SG7 area and the fireplace requirement is unconfirmed.",
       "pros": [
@@ -142,7 +171,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/375c790a1/96566946/375c790a1aa5ca308297a7961bc60c29_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T10:59:52Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 2,
       "summary": "The property fails key location and must‑have criteria – it is outside the target area, lacks a fireplace or clear conversion potential, and provides no dedicated office or annex space despite meeting bedroom and price requirements.",
       "pros": [
@@ -173,7 +202,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/966dba418/174183698/966dba418c6b0709cce532921b238c21_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T10:59:43Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 3,
       "summary": "The property fails key requirements with only two bedrooms, uncertain fireplace provision and no clear office or annex potential, despite being within price range and the 10‑mile radius.",
       "pros": [
@@ -204,7 +233,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/60d4e78b8/96582486/60d4e78b86d1faf84316e80f6135337c_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T10:59:29Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 4,
       "summary": "The property fails the location requirement and lacks a confirmed fireplace and dedicated office space, despite being within price and bedroom criteria.",
       "pros": [
@@ -234,7 +263,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/8a1703351/96583488/8a1703351b75530f9e73350ecc436ecd_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T10:59:18Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 2,
       "summary": "The property meets price, size and distance criteria but lacks the required fireplace, office/annex potential and sits in the Stevenage area, a clear deal‑breaker.",
       "pros": [
@@ -265,7 +294,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/e5b8be565/96593523/e5b8be565b4e7bb335392b901c285051_max_476x317.png",
       "status": "New",
       "first_seen": "2026-12-20T10:59:17Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 2,
       "summary": "The Luton property meets price and bedroom count but falls short on location, fireplace, and office/annex potential, making it unsuitable for the buyer.",
       "pros": [
@@ -296,7 +325,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/1f39bdff7/96599100/1f39bdff7d0e39ecac9f9b60014648fe_max_476x317.png",
       "status": "New",
       "first_seen": "2026-12-20T10:59:16Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 2,
       "summary": "Fails key criteria with only two bedrooms and no evident fireplace or space for an office/annex, despite being within the desired area and price.",
       "pros": [
@@ -326,7 +355,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/1a362df98/96605013/1a362df98b472dcbe09945f7bd2d9cf9_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T10:59:15Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 2,
       "summary": "The property falls short on almost every critical criterion – wrong location, only two bedrooms, no fireplace and no evident space for an office or annex.",
       "pros": [
@@ -356,7 +385,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/13cde7e6c/96611448/13cde7e6c9443e1556829f2eb8dc95d9_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T10:59:14Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 5,
       "summary": "Good location, price and size, but lacks a confirmed fireplace and clear annex potential, which are key must‑haves.",
       "pros": [
@@ -386,7 +415,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/cd320e9c5/96565224/cd320e9c5c0e43e3a618c14c74c31d33_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-20T10:59:13Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 2,
       "summary": "The Luton house meets price and bedroom count but fails key location and must‑have criteria, notably lacking a fireplace and any clear space for an office or annex.",
       "pros": [
