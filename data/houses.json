@@ -1,9 +1,163 @@
 {
-  "last_run": "2026-12-21T07:00:18Z",
+  "last_run": "2026-12-22T07:01:06Z",
   "last_run_mode": "apify",
-  "total_tracked": 14,
+  "total_tracked": 19,
   "new_high_scoring_today": 0,
   "properties": [
+    {
+      "id": "rm-133273700",
+      "dedupe_hash": "1702a4ce702d19ca",
+      "portal": "Rightmove",
+      "title": "Smithcombe Close, Barton Le Clay, Bedfordshire, MK45 4PL",
+      "address": "Smithcombe Close, Barton Le Clay, Bedfordshire, MK45 4PL",
+      "postcode": "MK45 4PL",
+      "price": 525000,
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "property_type": "4 bedroom detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/133273700",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/43fc1a896/133273700/43fc1a8966e0496e74e085dc2f8868ea_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-22T07:01:06Z",
+      "is_new_today": true,
+      "score": 3,
+      "summary": "The house meets price and size criteria but fails on location and key must‑haves, notably the lack of a fireplace and annex potential.",
+      "pros": [
+        "Price (£525k) sits within the buyer's budget",
+        "Four bedrooms and detached layout",
+        "Dedicated home office listed in description",
+        "Spacious kitchen/diner and west‑facing garden"
+      ],
+      "red_flags": [
+        "Located in MK45 (Bedfordshire), well beyond the 10‑mile radius from Baldock/SG7",
+        "No mention of a fireplace, wood‑burning stove or chimney – a deal‑breaker",
+        "No existing annex or clear scope for conversion/addition",
+        "Potentially outside the buyer's preferred Hertfordshire area"
+      ]
+    },
+    {
+      "id": "rm-92099172",
+      "dedupe_hash": "03a300a384d061a9",
+      "portal": "Rightmove",
+      "title": "Byrd Walk, Baldock, SG7",
+      "address": "Byrd Walk, Baldock, SG7",
+      "postcode": "SG7 6LN",
+      "price": 510000,
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "property_type": "3 bedroom semi-detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/92099172",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/71e8d6627/92099172/71e8d66276f16ab8a2f9f979aee53810_max_476x317.png",
+      "status": "New",
+      "first_seen": "2026-12-22T07:01:05Z",
+      "is_new_today": true,
+      "score": 4,
+      "summary": "The house meets the price and bedroom basics and is well‑located in Baldock, but it lacks evidence of any fireplace, dedicated office space or annex potential, making it unlikely to satisfy the buyer’s core must‑haves.",
+      "pros": [
+        "Price (£510k) sits comfortably within the buyer’s £350‑£550k range",
+        "Three bedrooms meet the minimum requirement",
+        "Located in Baldock, SG7 – within the target area and away from Stevenage"
+      ],
+      "red_flags": [
+        "No mention of a working fireplace, wood‑burning stove or chimney – likely a deal‑breaker",
+        "No clear dedicated home office, garden room or outbuilding – may not suit the man‑cave requirement",
+        "No existing annex or obvious conversion potential noted",
+        "Potential leasehold or covenants not disclosed",
+        "Insufficient detail on noise levels or proximity to major roads"
+      ]
+    },
+    {
+      "id": "rm-96625146",
+      "dedupe_hash": "6542c17b3435455e",
+      "portal": "Rightmove",
+      "title": "Mill Road, St. Ippolyts, Hitchin",
+      "address": "Mill Road, St. Ippolyts, Hitchin",
+      "postcode": "SG4 7RG",
+      "price": 350000,
+      "bedrooms": 4,
+      "bathrooms": null,
+      "property_type": "Plot for sale",
+      "url": "https://www.rightmove.co.uk/properties/96625146",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/8e101c22b/96625146/8e101c22b0311acb2e861a2cad6ebbe5_max_476x317.png",
+      "status": "New",
+      "first_seen": "2026-12-22T07:01:04Z",
+      "is_new_today": true,
+      "score": 3,
+      "summary": "The plot sits in the right area and price, but offers none of the required features – no fireplace, office or annex – making it largely speculative.",
+      "pros": [
+        "Within 10‑mile radius of Baldock/SG7",
+        "Price at lower end of budget",
+        "Generous 0.264‑acre plot allows future extensions"
+      ],
+      "red_flags": [
+        "No existing fireplace or chimney – only potential to add later",
+        "No dedicated home office or outbuilding currently",
+        "Property is a development plot, not a move‑in home",
+        "Planning consent not yet secured",
+        "Buyer’s must‑haves are currently unmet"
+      ]
+    },
+    {
+      "id": "rm-96625341",
+      "dedupe_hash": "2003668d9fb59183",
+      "portal": "Rightmove",
+      "title": "Brookend Drive, Barton-le-clay, Bedfordshire, MK45 4SQ",
+      "address": "Brookend Drive, Barton-le-clay, Bedfordshire, MK45 4SQ",
+      "postcode": "MK45 4SQ",
+      "price": 530000,
+      "bedrooms": 4,
+      "bathrooms": 2,
+      "property_type": "4 bedroom detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/96625341",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/7a288d3f5/96625341/7a288d3f53e1430d845eca802ae18331_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-22T07:01:02Z",
+      "is_new_today": true,
+      "score": 2,
+      "summary": "Fails key must‑haves and likely a deal‑breaker due to lack of fireplace and no evident space for an office or annex.",
+      "pros": [
+        "Price within budget",
+        "Four bedrooms",
+        "Detached house with sizable garden"
+      ],
+      "red_flags": [
+        "No fireplace or chimney mentioned (deal‑breaker)",
+        "No dedicated home office, garden room or outbuilding evident",
+        "No clear annex or conversion potential",
+        "Location may be just outside the 10‑mile radius from Baldock/SG7"
+      ]
+    },
+    {
+      "id": "rm-95832066",
+      "dedupe_hash": "97bb576d0cdefea7",
+      "portal": "Rightmove",
+      "title": "Hillfield Avenue, Hitchin",
+      "address": "Hillfield Avenue, Hitchin",
+      "postcode": "SG4 0AL",
+      "price": 400000,
+      "bedrooms": 4,
+      "bathrooms": 1,
+      "property_type": "4 bedroom terraced house for sale",
+      "url": "https://www.rightmove.co.uk/properties/95832066",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/5967c3a87/95832066/5967c3a873eecf88dd96a7a7c3596087_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-22T07:01:01Z",
+      "is_new_today": true,
+      "score": 3,
+      "summary": "The Hitchin terraced house meets price, size and location criteria but lacks a fireplace and offers limited scope for a home office or annex, making it a poor fit for the buyer’s must‑haves.",
+      "pros": [
+        "Within target price range",
+        "4 bedrooms exceed minimum",
+        "Located within 10‑mile radius of Baldock/SG7",
+        "Private rear garden and outside storage"
+      ],
+      "red_flags": [
+        "No fireplace or chimney mentioned – fails must‑have",
+        "Terraced layout limits space for a dedicated office or garden room",
+        "No existing annex or clear potential for conversion/addition",
+        "Potential leasehold/extension covenants not disclosed"
+      ]
+    },
     {
       "id": "rm-95373162",
       "dedupe_hash": "a520669ba3869cdd",
@@ -19,7 +173,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/c9eb63e0c/95373162/c9eb63e0c85651c9f314c7c3fbcde0f3_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-21T07:00:18Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 5,
       "summary": "Decent location and price but lacks confirmed fireplace and clear annex/office space, making it a borderline fit.",
       "pros": [
