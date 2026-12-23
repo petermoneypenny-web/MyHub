@@ -1,9 +1,160 @@
 {
-  "last_run": "2026-12-22T07:01:06Z",
+  "last_run": "2026-12-23T07:00:25Z",
   "last_run_mode": "apify",
-  "total_tracked": 19,
+  "total_tracked": 24,
   "new_high_scoring_today": 0,
   "properties": [
+    {
+      "id": "rm-96671196",
+      "dedupe_hash": "4c4439c1c5a71687",
+      "portal": "Rightmove",
+      "title": "Palmers Way, Melbourn,",
+      "address": "Palmers Way, Melbourn,",
+      "postcode": "SG8 6JE",
+      "price": 450000,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "property_type": "3 bedroom semi-detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/96671196",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/961be6c2f/96671196/961be6c2f9aa5f783dc4ebcf9b7ffc2e_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-23T07:00:25Z",
+      "is_new_today": true,
+      "score": 5,
+      "summary": "Good price and location with office space, but lacks a fireplace which is a key must‑have.",
+      "pros": [
+        "Within 10‑mile radius of Baldock/SG7",
+        "Price £450k fits budget",
+        "3 bedrooms meet requirement",
+        "Study and garden room provide dedicated office space",
+        "Large garden and driveway offer annex/extension potential"
+      ],
+      "red_flags": [
+        "No mention of a working fireplace or chimney – may require costly installation",
+        "Unclear if chimney breast exists for wood‑burner conversion"
+      ]
+    },
+    {
+      "id": "rm-93190020",
+      "dedupe_hash": "2dd3785cc00df9d8",
+      "portal": "Rightmove",
+      "title": "Higham Road\r\nBarton Le Clay\r\n\r\nBedfordshire\r\nMK45 4LT",
+      "address": "Higham Road\r\nBarton Le Clay\r\n\r\nBedfordshire\r\nMK45 4LT",
+      "postcode": "MK45 4LT",
+      "price": 480000,
+      "bedrooms": 3,
+      "bathrooms": null,
+      "property_type": "3 bedroom semi-detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/93190020",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/7a2bfa593/93190020/7a2bfa593ba8882e1c2cd5f089a8341c_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-23T07:00:24Z",
+      "is_new_today": true,
+      "score": 2,
+      "summary": "The property falls outside the desired 10‑mile radius and lacks a fireplace or clear office/annex potential, making it unsuitable.",
+      "pros": [
+        "Price within budget",
+        "Three bedrooms meet minimum requirement",
+        "Includes a garage"
+      ],
+      "red_flags": [
+        "Location ~30 miles from Baldock/SG7, outside 10‑mile radius",
+        "No fireplace or chimney mentioned",
+        "No dedicated home office or garden room evident",
+        "No obvious annex or conversion potential",
+        "Situated in Bedfordshire, not Hertfordshire"
+      ]
+    },
+    {
+      "id": "rm-93602382",
+      "dedupe_hash": "bf6c3066b5c9b222",
+      "portal": "Rightmove",
+      "title": "Higham Road\r\nBarton Le Clay\r\n\r\nBedfordshire\r\nMK45 4LT",
+      "address": "Higham Road\r\nBarton Le Clay\r\n\r\nBedfordshire\r\nMK45 4LT",
+      "postcode": "MK45 4LT",
+      "price": 450000,
+      "bedrooms": 3,
+      "bathrooms": null,
+      "property_type": "3 bedroom semi-detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/93602382",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/9e9a01932/93602382/9e9a019320acd89595a4eea7102f9486_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-23T07:00:23Z",
+      "is_new_today": true,
+      "score": 2,
+      "summary": "The property falls outside the desired Baldock/SG7 area and lacks the required fireplace and annex potential, making it unsuitable.",
+      "pros": [
+        "Price (£450,000) sits comfortably within the buyer's budget",
+        "Three bedrooms as required",
+        "Modern open‑plan kitchen may appeal to families"
+      ],
+      "red_flags": [
+        "Located in MK45 (Barton le Clay, Bedfordshire) – well beyond the 10‑mile radius from Baldock/SG7",
+        "No mention of a fireplace, wood‑burning stove or chimney – likely fails the fireplace requirement",
+        "No dedicated home office, garden room or outbuilding evident; limited scope for annex or conversion",
+        "Semi‑detached layout may offer limited plot space for future extensions",
+        "Outside the buyer's target locations and not in the preferred postcode"
+      ]
+    },
+    {
+      "id": "rm-93190029",
+      "dedupe_hash": "8555be0f966928e6",
+      "portal": "Rightmove",
+      "title": "Higham Road\r\nBarton Le Clay\r\n\r\nBedfordshire\r\nMK45 4LT",
+      "address": "Higham Road\r\nBarton Le Clay\r\n\r\nBedfordshire\r\nMK45 4LT",
+      "postcode": "MK45 4LT",
+      "price": 475000,
+      "bedrooms": 3,
+      "bathrooms": null,
+      "property_type": "3 bedroom detached house for sale",
+      "url": "https://www.rightmove.co.uk/properties/93190029",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/bd95a78ad/93190029/bd95a78ad28c8f7024b501075fab4037_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-23T07:00:23Z",
+      "is_new_today": true,
+      "score": 2,
+      "summary": "The property falls outside the desired Baldock/SG7 radius and lacks the required fireplace and dedicated office/annex potential, making it unsuitable.",
+      "pros": [
+        "Price within budget (£475k)",
+        "Detached 3‑bedroom layout"
+      ],
+      "red_flags": [
+        "Location ~15‑20 miles from target area, exceeds 10‑mile radius",
+        "No mention of fireplace or chimney",
+        "No evident space for home office, garden room or annex",
+        "Potentially limited extension scope"
+      ]
+    },
+    {
+      "id": "rm-161923169",
+      "dedupe_hash": "6f6d029f89b5a709",
+      "portal": "Rightmove",
+      "title": "Queen Street, Hitchin, Hertfordshire, SG4",
+      "address": "Queen Street, Hitchin, Hertfordshire, SG4",
+      "postcode": "SG4 9TY",
+      "price": 500000,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "property_type": "3 bedroom apartment for sale",
+      "url": "https://www.rightmove.co.uk/properties/161923169",
+      "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/588340b30/161923169/588340b30b75eb116c6f6670b051c694_max_476x317.jpeg",
+      "status": "New",
+      "first_seen": "2026-12-23T07:00:21Z",
+      "is_new_today": true,
+      "score": 2,
+      "summary": "Location and price fit, but the apartment lacks any fireplace, garden space or annex potential and is constrained by leasehold, making it unsuitable.",
+      "pros": [
+        "Within 10 miles of Baldock/SG7",
+        "Price £500k within budget",
+        "Three bedrooms meet minimum"
+      ],
+      "red_flags": [
+        "No fireplace or chimney and no scope for wood burner",
+        "Apartment layout offers no dedicated office, garden room or annex space",
+        "Leasehold likely restricts outbuildings or extensions",
+        "Town centre location may have noise and limited privacy"
+      ]
+    },
     {
       "id": "rm-133273700",
       "dedupe_hash": "1702a4ce702d19ca",
@@ -19,7 +170,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/43fc1a896/133273700/43fc1a8966e0496e74e085dc2f8868ea_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-22T07:01:06Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 3,
       "summary": "The house meets price and size criteria but fails on location and key must‑haves, notably the lack of a fireplace and annex potential.",
       "pros": [
@@ -50,7 +201,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/71e8d6627/92099172/71e8d66276f16ab8a2f9f979aee53810_max_476x317.png",
       "status": "New",
       "first_seen": "2026-12-22T07:01:05Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 4,
       "summary": "The house meets the price and bedroom basics and is well‑located in Baldock, but it lacks evidence of any fireplace, dedicated office space or annex potential, making it unlikely to satisfy the buyer’s core must‑haves.",
       "pros": [
@@ -81,7 +232,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/8e101c22b/96625146/8e101c22b0311acb2e861a2cad6ebbe5_max_476x317.png",
       "status": "New",
       "first_seen": "2026-12-22T07:01:04Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 3,
       "summary": "The plot sits in the right area and price, but offers none of the required features – no fireplace, office or annex – making it largely speculative.",
       "pros": [
@@ -112,7 +263,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/7a288d3f5/96625341/7a288d3f53e1430d845eca802ae18331_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-22T07:01:02Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 2,
       "summary": "Fails key must‑haves and likely a deal‑breaker due to lack of fireplace and no evident space for an office or annex.",
       "pros": [
@@ -142,7 +293,7 @@
       "image_url": "https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/5967c3a87/95832066/5967c3a873eecf88dd96a7a7c3596087_max_476x317.jpeg",
       "status": "New",
       "first_seen": "2026-12-22T07:01:01Z",
-      "is_new_today": true,
+      "is_new_today": false,
       "score": 3,
       "summary": "The Hitchin terraced house meets price, size and location criteria but lacks a fireplace and offers limited scope for a home office or annex, making it a poor fit for the buyer’s must‑haves.",
       "pros": [
