@@ -1,7 +1,7 @@
 /* ==========================================================================
    Evolve Tools — Client-Side Save Decoder & Bioseed Bottleneck Analyzer
    Vanilla JS (Zero Build Step, 100% Client-Side via local lz-string.min.js)
-   Grounded in Evolve/src/ and Evolve-Automation/evolve_automation.user.js
+   Grounded in Evolve/src/, Evolve/strings/strings.json, and Evolve-Automation
    Scoped to #tool-evolve and .et-* to coexist cleanly inside MyHub.
    ========================================================================== */
 
@@ -32,6 +32,88 @@
     ghast: 'eldritch', shoggoth: 'eldritch'
   };
 
+  // Exact species home & solar region names extracted from Evolve/strings/strings.json
+  const SPECIES_SOLAR = {
+    human: { home: 'Terra', red: 'Mars', hell: 'Mercury', gas: 'Jupiter', gas_moon: 'Ganymede', dwarf: 'Ceres' },
+    zombie: { home: 'Grave', red: 'Brains', hell: 'Rigor Mortis', gas: 'Decompose', gas_moon: 'Bones', dwarf: 'Double Tap' },
+    elven: { home: 'Valinor', red: 'Aman', hell: 'Eremandu', gas: 'Elenion', gas_moon: 'Tirion', dwarf: 'Naugrim' },
+    xmas_elf: { home: 'North Pole', red: 'Claus', hell: 'Krampus', gas: 'Sleigh', gas_moon: 'Reindeer', dwarf: 'Mistletoe' },
+    orc: { home: 'Roneard', red: 'Krom', hell: 'Mordor', gas: 'Crush', gas_moon: 'Hammerfell', dwarf: 'Mace' },
+    cath: { home: 'Cathar', red: 'Tabbi', hell: 'Vac', gas: 'Garth', gas_moon: 'Purrth', dwarf: 'Kith' },
+    wolven: { home: 'Wolvar', red: 'Pack', hell: 'Howl', gas: 'Rayet', gas_moon: 'Fang', dwarf: 'Runt' },
+    rabbit: { home: 'Chocolate', red: 'Basket', hell: 'Peeps', gas: 'Egg', gas_moon: 'Hunt', dwarf: 'Jelly Bean' },
+    vulpine: { home: 'Vulpecula', red: 'Corsac', hell: 'Swift', gas: 'Vulpes', gas_moon: 'Kit', dwarf: 'Fennec' },
+    chocolate_rabbit: { home: 'Dark Chocolate', red: 'Milk Chocolate', hell: 'White Chocolate', gas: 'Bittersweet Chocolate', gas_moon: 'Semisweet Chocolate', dwarf: 'Cocoa' },
+    centaur: { home: 'Sagittarius', red: 'Chiron', hell: 'Hydra', gas: 'Barnard', gas_moon: 'Hay', dwarf: 'Pony' },
+    reindeer: { home: 'North Pole', red: 'Rudolph', hell: 'Dasher', gas: 'Blitzen', gas_moon: 'Comet', dwarf: 'Vixen' },
+    rhinotaur: { home: 'Monoceros', red: 'Karkadann', hell: 'Charge', gas: 'Elasmotherium', gas_moon: 'Teleoceras', dwarf: 'Horn' },
+    capybara: { home: 'Gnaw', red: 'Degus', hell: 'Lemming', gas: 'Josephoartigasia', gas_moon: 'Mocó', dwarf: 'Guinea Pig' },
+    donkey: { home: 'Dominick', red: 'Brookalyn', hell: 'Hee Haw', gas: 'Italy', gas_moon: 'Hills', dwarf: 'Sled' },
+    bearkin: { home: 'Jellystone', red: 'Grizzly', hell: 'Stuffed', gas: 'Ursa Major', gas_moon: 'Ursa Minor', dwarf: 'Artaios' },
+    porkenari: { home: 'Ganon', red: 'Bacon', hell: 'Ham', gas: 'Gammon', gas_moon: 'Sowbelly', dwarf: 'Pancetta' },
+    hedgeoken: { home: 'Mobius', red: 'Sonic', hell: 'Eggman', gas: 'Tails', gas_moon: 'Knuckle', dwarf: 'Ring' },
+    kobold: { home: 'Wax', red: 'Wick', hell: 'Melt', gas: 'Horde', gas_moon: 'Task', dwarf: 'Satchel' },
+    goblin: { home: 'Crassus', red: 'Cixi', hell: 'Sixtus', gas: 'Ponzi', gas_moon: 'Tweed', dwarf: 'Marcos' },
+    gnome: { home: 'Lawn', red: 'Shire', hell: 'Boot', gas: 'Dwarf', gas_moon: 'Trogg', dwarf: 'Napoleon' },
+    ogre: { home: 'Mourn', red: 'Latva', hell: 'Maw', gas: 'Tanoth', gas_moon: 'Goria', dwarf: 'Grok' },
+    cyclops: { home: 'Unus', red: 'Hesiod', hell: 'Phemus', gas: 'Balor', gas_moon: 'Jian', dwarf: 'Sokhor' },
+    troll: { home: 'Brücke', red: 'Mojo', hell: 'Sulfide', gas: 'Voodoo', gas_moon: 'Hex', dwarf: 'Shadow' },
+    tortoisan: { home: 'Splinter', red: 'Rock', hell: 'Shade', gas: 'Ooze', gas_moon: 'Shred', dwarf: 'Shell' },
+    ninja_turtle: { home: 'Sewer', red: 'Yoshi', hell: 'Donatello', gas: 'Leonardo', gas_moon: 'Michelangelo', dwarf: 'Raphael' },
+    gecko: { home: 'Ijsabom', red: 'Setae', hell: 'Claim', gas: 'Godzilla', gas_moon: 'Gekkota', dwarf: 'Ackie' },
+    slitheryn: { home: 'Viper', red: 'Cobra', hell: 'Ecdysis', gas: 'Serpens', gas_moon: 'Python', dwarf: 'Boa' },
+    arraak: { home: 'Daphne', red: 'Hitch', hell: 'Flock', gas: 'Down', gas_moon: 'Peck', dwarf: 'Chick' },
+    turkey: { home: 'Fryer', red: 'Cranberry', hell: 'Stuffing', gas: 'Sweet Potato', gas_moon: 'Corn', dwarf: 'Pie' },
+    pterodacti: { home: 'Crichton', red: 'Jurassic', hell: 'Prey', gas: 'Andromeda', gas_moon: 'Sphere', dwarf: 'Micro' },
+    dracnid: { home: 'Draco', red: 'Onyx', hell: 'Slayer', gas: 'Ancalagon', gas_moon: 'Wyrm', dwarf: 'Drake' },
+    entish: { home: 'Fangorn', red: 'Entmoot', hell: 'Orthanc', gas: 'Yavanna', gas_moon: 'Onodrim', dwarf: 'Branch' },
+    spruce: { home: 'Livingroom', red: 'Ornament', hell: 'Tinsel', gas: 'Lights', gas_moon: 'Candycane', dwarf: 'Popcorn' },
+    cacti: { home: 'Bikanel', red: 'Corel', hell: 'Ruin', gas: 'Saguaro', gas_moon: 'Cholla', dwarf: 'Thorn' },
+    pinguicula: { home: 'Sap', red: 'Butterwart', hell: 'Gympie', gas: 'Chilensis', gas_moon: 'Acacia', dwarf: 'Manchineel' },
+    sporgar: { home: 'Zanger', red: 'Ophio', hell: 'Cymbo', gas: 'Tyrant', gas_moon: 'Nemesis', dwarf: 'Whesker' },
+    shroomi: { home: 'Armillaria', red: 'Bloom', hell: 'Polypore', gas: 'Psilocybin', gas_moon: 'Skullcap', dwarf: 'Crimini' },
+    moldling: { home: 'Bread', red: 'Mildew', hell: 'Tilex', gas: 'Rhizopus', gas_moon: 'Penicillium', dwarf: 'Yeast' },
+    mantis: { home: 'Chryssalid', red: 'Nineveh', hell: 'Molt', gas: 'Devil', gas_moon: 'Ghost', dwarf: 'Empusa' },
+    scorpid: { home: 'Scorpio', red: 'Pincer', hell: 'Boil', gas: 'Emperor', gas_moon: 'Utescorpio', dwarf: 'Leiurus' },
+    antid: { home: 'Menzel', red: 'Hill', hell: 'Fluva', gas: 'Thorax', gas_moon: 'Pharaoh', dwarf: 'Odorous' },
+    sharkin: { home: 'Baidam', red: 'Mako', hell: 'Hammerhead', gas: 'Whale', gas_moon: 'Bull', dwarf: 'Thresher' },
+    octigoran: { home: 'Cetus', red: 'Kraken', hell: 'Siren', gas: 'Godzilla', gas_moon: 'Moby', dwarf: 'Jaws' },
+    dryad: { home: 'Tree', red: 'Meliae', hell: 'Daphnaie', gas: 'Hamadryad', gas_moon: 'Karya', dwarf: 'Epimeliad' },
+    satyr: { home: 'Feywood', red: 'Hallerbos', hell: 'Aokigahara', gas: 'Tsingy', gas_moon: 'Stanton Moor', dwarf: 'Otzarreta' },
+    phoenix: { home: 'Inferno', red: 'Rise', hell: 'Ash', gas: 'Pyre', gas_moon: 'Flame', dwarf: 'Spark' },
+    salamander: { home: 'Lacerta', red: 'Axolotl', hell: 'Hellbender', gas: 'Metoposaurus', gas_moon: 'Mudpuppy', dwarf: 'Newt' },
+    yeti: { home: 'Hymalaia', red: 'Sasquatch', hell: 'Spring', gas: 'Glacier', gas_moon: 'Iceberg', dwarf: 'Homosapien' },
+    snowman: { home: 'Frosty', red: 'Top Hat', hell: 'Pipe', gas: 'Carrot', gas_moon: 'Button', dwarf: 'Scarf' },
+    wendigo: { home: 'Nitassinan', red: 'Wechuge', hell: 'Bakadewin', gas: 'Kanata', gas_moon: 'Wiiyaasimaa', dwarf: 'Anishinaabe' },
+    krampus: { home: 'Krampusnacht', red: 'Schnapps', hell: 'Chains', gas: 'Goat', gas_moon: 'Bell', dwarf: 'Birch' },
+    tuskin: { home: 'Rakis', red: 'Bestine', hell: 'Sarlacc', gas: 'Krayt', gas_moon: 'Eisley', dwarf: 'Toshi' },
+    kamel: { home: 'Wednes', red: 'Dromedarius', hell: 'Australia', gas: 'Hump', gas_moon: 'Day', dwarf: 'Protylopus' },
+    balorg: { home: 'Abyss', red: 'Azzagrat', hell: 'Smaragd', gas: 'Thanatos', gas_moon: 'Shedaklah', dwarf: 'Belistor' },
+    imp: { home: 'Baator', red: 'Avernus', hell: 'Dis', gas: 'Minauros', gas_moon: 'Phlegethos', dwarf: 'Stygia' },
+    seraph: { home: 'Araboth', red: 'Michael', hell: 'Lucifer', gas: 'Gabriel', gas_moon: 'Raphael', dwarf: 'Uriel' },
+    cherub: { home: 'Cupid', red: 'Arrow', hell: 'Heartbreak', gas: 'Chocolate', gas_moon: 'Rose', dwarf: 'Love' },
+    unicorn: { home: 'Celestia', red: 'Lunia', hell: 'Mercuria', gas: 'Jovar', gas_moon: 'Venya', dwarf: 'Chronias' },
+    emocorn: { home: 'Goth', red: 'Wednesday', hell: 'Crow', gas: 'Abby', gas_moon: 'Lydia', dwarf: 'Raven' },
+    synth: { home: 'Sythonia', red: 'Roy', hell: 'Rachael', gas: 'Leon', gas_moon: 'Zhora', dwarf: 'Pris' },
+    nano: { home: 'P3S-517', red: 'Asura', hell: 'Halla', gas: 'Fran', gas_moon: 'Reese', dwarf: 'Dakara' },
+    ghast: { home: 'Zin', red: 'Faceless', hell: 'Dark Fiend', gas: 'Creeping Hopper', gas_moon: 'Crypt Lurker', dwarf: 'Shunned' },
+    shoggoth: { home: 'Takkeli', red: 'Madness', hell: 'Ghol', gas: 'Blob', gas_moon: 'Stench', dwarf: 'Ubbo-Sathla' },
+    dwarf: { home: 'Dwargon', red: 'Beer', hell: 'Gin', gas: 'Ale', gas_moon: 'Mead', dwarf: 'Whiskey' },
+    raccoon: { home: 'Trashcan', red: 'Pickpocket', hell: 'Swindler', gas: 'Burglar', gas_moon: 'Pilferer', dwarf: 'Cutpurse' },
+    lichen: { home: 'Symbiosis', red: 'Amalgamate', hell: 'Meld', gas: 'Foliose', gas_moon: 'Fruticose', dwarf: 'Crustose' },
+    wyvern: { home: 'Quetzalcoatl', red: 'Kukulkan', hell: "Q'uq'umatz", gas: 'Amphiptere', gas_moon: 'Lindworm', dwarf: 'Guivre' },
+    beholder: { home: 'Socket', red: 'Iris', hell: 'Glasses', gas: 'Cornea', gas_moon: 'Lid', dwarf: 'Pupil' },
+    djinn: { home: 'Lamp', red: 'Wish', hell: 'Ifrit', gas: 'Marid', gas_moon: 'Nasnas', dwarf: 'Shiqq' },
+    narwhal: { home: 'Arctica', red: 'One Tusk', hell: 'Halibut', gas: 'Cod', gas_moon: 'Squid', dwarf: 'Shrimp' },
+    penguin: { home: 'Antarctica', red: 'Emperor', hell: 'Macaroni', gas: 'Galápagos', gas_moon: 'Magellanic', dwarf: 'Adélie' },
+    bombardier: { home: 'Grenade', red: 'Cluster', hell: 'Incendiary', gas: 'Fertilizer', gas_moon: 'Nail', dwarf: 'Pipe' },
+    nephilim: { home: 'Canaan', red: 'Tyre', hell: 'Sidon', gas: 'Bethsaida', gas_moon: 'Chorazin', dwarf: 'Capernaum' },
+    junker: { home: 'Syndrome', red: 'Anemia', hell: 'Cancer', gas: 'Fibrosis', gas_moon: 'Thalassemia', dwarf: 'Malform' },
+    ghoul: { home: 'Necropolis', red: 'Grave', hell: 'Hunger', gas: 'Stench', gas_moon: 'Rot', dwarf: 'Creeper' },
+    sludge: { home: 'Rimuru', red: 'Slime', hell: 'Ooze', gas: 'Pudding', gas_moon: 'Jelly', dwarf: 'Muck' },
+    hellspawn: { home: 'Hell', red: 'Blood', hell: 'Pentagram', gas: 'Beast', gas_moon: 'Devil', dwarf: 'Demon' }
+  };
+
   const CHALLENGE_LABELS = {
     no_plasmid: 'No Starting Plasmids',
     weak_mastery: 'Weak Mastery',
@@ -42,29 +124,29 @@
     badgenes: 'Bad Genes'
   };
 
-  // Exact Bioseed tech prerequisites from Evolve/src/tech.js
+  // Exact in-game Display Names & prerequisites from Evolve/src/tech.js & Evolve/strings/strings.json
   const BIOSEED_TECHS = [
-    { id: 'astrophysics', label: 'Astrophysics', req: ['space_explore', 1], knowledge: 125000 },
-    { id: 'rover', label: 'Moon Rover', req: ['space_explore', 2], knowledge: 135000 },
-    { id: 'probes', label: 'Interplanetary Probes', req: ['space_explore', 3], knowledge: 168000 },
-    { id: 'starcharts', label: 'Star Charts', req: ['space_explore', 4], knowledge: 185000 },
-    { id: 'zero_g_mining', label: 'Zero-G Mining', req: ['asteroid', 2], knowledge: 210000 },
-    { id: 'elerium_mining', label: 'Elerium Mining', req: ['asteroid', 5], knowledge: 235000, extra: '1 Elerium' },
-    { id: 'elerium_tech', label: 'Elerium Theory', req: ['elerium', 1], knowledge: 275000, extra: '20 Elerium' },
-    { id: 'elerium_reactor', label: 'Elerium Reactor', req: ['elerium', 2], knowledge: 325000, extra: '180 Elerium' },
-    { id: 'laser_mining', label: 'Laser Mining', req: ['asteroid', 6], knowledge: 350000 },
-    { id: 'robotics', label: 'Robotics', req: ['high_tech', 8], knowledge: 125000 },
-    { id: 'lasers', label: 'Lasers', req: ['high_tech', 9], knowledge: 280000, extra: '100 Elerium' },
-    { id: 'artifical_intelligence', label: 'Artificial Intelligence', req: ['high_tech', 10], knowledge: 325000 },
-    { id: 'nano_tubes', label: 'Carbon Nanotubes', req: ['nano', 1], knowledge: 375000, extra: '100K Coal, 1K Neutronium' },
-    { id: 'genesis', label: 'Genesis Project', req: ['genesis', 2], knowledge: 350000 },
-    { id: 'star_dock', label: 'Star Dock', req: ['genesis', 3], knowledge: 380000 },
-    { id: 'interstellar', label: 'Interstellar Travel', req: ['genesis', 4], knowledge: 400000 },
-    { id: 'genesis_ship', label: 'Genesis Ship', req: ['genesis', 5], knowledge: 425000 }
+    { id: 'astrophysics', label: 'Astrophysics', req: ['space_explore', 1], knowledge: 125000, prereq: 'Test Launch (Space)' },
+    { id: 'rover', label: 'Rovers', req: ['space_explore', 2], knowledge: 135000, prereq: 'Astrophysics', extra: '22K Alloy, 18K Polymer, 750 Uranium' },
+    { id: 'probes', label: 'Space Probes', req: ['space_explore', 3], knowledge: 168000, prereq: 'Rovers', extra: '100K Steel, 5K Iridium, 2,250 Uranium, 3.5K Helium-3' },
+    { id: 'starcharts', label: 'Star Charts', req: ['space_explore', 4], knowledge: 185000, prereq: 'Space Probes + Observatory', extra: 'Requires science 9' },
+    { id: 'zero_g_mining', label: 'Zero G Mining', req: ['asteroid', 2], knowledge: 210000, prereq: 'Asteroid Belt Mission + Advanced Robotics' },
+    { id: 'elerium_mining', label: 'Elerium Mining', req: ['asteroid', 5], knowledge: 235000, prereq: 'Elerium Discovery (active Belt ships)', extra: '1 Elerium' },
+    { id: 'elerium_tech', label: 'Elerium Theory', req: ['elerium', 1], knowledge: 275000, prereq: 'Elerium Mining', extra: '20 Elerium' },
+    { id: 'elerium_reactor', label: 'Elerium Reactor', req: ['elerium', 2], knowledge: 325000, prereq: 'Dwarf Planet Mission + Elerium Theory', extra: '180 Elerium' },
+    { id: 'laser_mining', label: 'Laser Mining', req: ['asteroid', 6], knowledge: 350000, prereq: 'Elerium Mining + Elerium Theory + Lasers' },
+    { id: 'robotics', label: 'Advanced Robotics', req: ['high_tech', 8], knowledge: 125000, prereq: 'Rocketry' },
+    { id: 'lasers', label: 'Lasers', req: ['high_tech', 9], knowledge: 280000, prereq: 'Advanced Robotics + Supercollider + Elerium Theory', extra: '100 Elerium' },
+    { id: 'artifical_intelligence', label: 'Artificial Intelligence', req: ['high_tech', 10], knowledge: 325000, prereq: 'Lasers' },
+    { id: 'nano_tubes', label: 'Nano Tubes', req: ['nano', 1], knowledge: 375000, prereq: 'Artificial Intelligence', extra: '100K Coal, 1K Neutronium' },
+    { id: 'genesis', label: 'Genesis Project', req: ['genesis', 2], knowledge: 350000, prereq: 'Artificial Intelligence + World Deterioration' },
+    { id: 'star_dock', label: 'Space Dock', req: ['genesis', 3], knowledge: 380000, prereq: 'Genesis Project + Gas Giant Mission' },
+    { id: 'interstellar', label: 'Interstellar Probes', req: ['genesis', 4], knowledge: 400000, prereq: 'Space Dock (tech)' },
+    { id: 'genesis_ship', label: 'Genesis Ship', req: ['genesis', 5], knowledge: 425000, prereq: 'Interstellar Probes' }
   ];
 
-  // Exact Star Dock (Evolve/src/space.js:1930-1968) & Genesis Ship (Evolve/src/actions.js:4289-4361) costs
-  const STAR_DOCK_COST = {
+  // Exact Space Dock (Evolve/src/space.js:1930-1968) & Bioseeder Ship (Evolve/src/actions.js:4289-4361) costs
+  const SPACE_DOCK_COST = {
     Money: 1500000,
     Steel: 500000,
     Helium_3: 10000,
@@ -81,33 +163,40 @@
     Nano_Tube: 12000
   };
 
-  const TOTAL_BIOSEED_NANO = STAR_DOCK_COST.Nano_Tube + (SEEDER_PER_SEGMENT.Nano_Tube * SEEDER_SEGMENTS); // 1,450,000
+  const PROBE_BASE_COST = {
+    Money: 350000,
+    Alloy: 75000,
+    Polymer: 85000,
+    Iridium: 12000,
+    Mythril: 3500
+  };
+
+  const TOTAL_BIOSEED_NANO = SPACE_DOCK_COST.Nano_Tube + (SEEDER_PER_SEGMENT.Nano_Tube * SEEDER_SEGMENTS); // 1,450,000
   const TOTAL_BIOSEED_NEUTRONIUM = SEEDER_PER_SEGMENT.Neutronium * SEEDER_SEGMENTS; // 24,000
   const TOTAL_BIOSEED_ELERIUM = SEEDER_PER_SEGMENT.Elerium * SEEDER_SEGMENTS; // 1,000
   const TARGET_KNOWLEDGE_CAP = 425000;
   const TARGET_PROBES = 3;
 
-  // Crafted material recipes (Evolve/src/resources.js:177-189)
   const BIOSEED_CRAFTABLES = [
-    { id: 'Plywood', label: 'Plywood', inputs: [{ id: 'Lumber', a: 100 }] },
-    { id: 'Brick', label: 'Brick', inputs: [{ id: 'Cement', a: 40 }] },
-    { id: 'Wrought_Iron', label: 'Wrought Iron', inputs: [{ id: 'Iron', a: 80 }] },
-    { id: 'Sheet_Metal', label: 'Sheet Metal', inputs: [{ id: 'Aluminium', a: 120 }] },
-    { id: 'Mythril', label: 'Mythril', inputs: [{ id: 'Iridium', a: 100 }, { id: 'Alloy', a: 250 }] }
+    { id: 'Plywood', label: 'Plywood', inputs: [{ id: 'Lumber', label: 'Lumber', a: 100 }] },
+    { id: 'Brick', label: 'Brick', inputs: [{ id: 'Cement', label: 'Cement', a: 40 }] },
+    { id: 'Wrought_Iron', label: 'Wrought Iron', inputs: [{ id: 'Iron', label: 'Iron', a: 80 }] },
+    { id: 'Sheet_Metal', label: 'Sheet Metal', inputs: [{ id: 'Aluminium', label: 'Aluminium', a: 120 }] },
+    { id: 'Mythril', label: 'Mythril', inputs: [{ id: 'Iridium', label: 'Iridium', a: 100 }, { id: 'Alloy', label: 'Alloy', a: 250 }] }
   ];
 
   const RESOURCE_META = [
-    { id: 'Knowledge', label: 'Knowledge', goal: TARGET_KNOWLEDGE_CAP, note: 'Genesis Ship tech (425K cap)' },
-    { id: 'Alloy', label: 'Alloy', goal: 75000, note: 'Probes (75K base) & Mythril input (250)' },
-    { id: 'Iridium', label: 'Iridium', goal: 12000, note: 'Probes (12K base) & Mythril input (100)' },
-    { id: 'Mythril', label: 'Mythril', goal: STAR_DOCK_COST.Mythril, note: 'Star Dock (10K) + Probes (3.5K base)' },
-    { id: 'Nano_Tube', label: 'Nano Tubes', goal: TOTAL_BIOSEED_NANO, note: 'Star Dock (250K) + 100 Seeders (1.2M)' },
-    { id: 'Neutronium', label: 'Neutronium', goal: TOTAL_BIOSEED_NEUTRONIUM, note: '100 Seeders (24K) + Nano Tube input' },
-    { id: 'Elerium', label: 'Elerium', goal: TOTAL_BIOSEED_ELERIUM, note: '100 Seeders (1K) + Lasers/Reactor techs' },
-    { id: 'Steel', label: 'Steel', goal: STAR_DOCK_COST.Steel + SEEDER_PER_SEGMENT.Steel * SEEDER_SEGMENTS, note: 'Star Dock (500K) + 100 Seeders (2.5M)' },
+    { id: 'Knowledge', label: 'Knowledge', goal: TARGET_KNOWLEDGE_CAP, note: 'Genesis Ship research (425K cap)' },
+    { id: 'Alloy', label: 'Alloy', goal: PROBE_BASE_COST.Alloy, note: 'Space Probe (75K base) & Mythril input (250)' },
+    { id: 'Iridium', label: 'Iridium', goal: PROBE_BASE_COST.Iridium, note: 'Space Probe (12K base) & Mythril input (100)' },
+    { id: 'Mythril', label: 'Mythril', goal: SPACE_DOCK_COST.Mythril, note: 'Space Dock (10K) + Space Probes (3.5K base)' },
+    { id: 'Nano_Tube', label: 'Nano Tube', goal: TOTAL_BIOSEED_NANO, note: 'Space Dock (250K) + 100 Bioseeder Ship segments (1.2M)' },
+    { id: 'Neutronium', label: 'Neutronium', goal: TOTAL_BIOSEED_NEUTRONIUM, note: '100 Bioseeder Ship segments (24K) + Nano Tube input' },
+    { id: 'Elerium', label: 'Elerium', goal: TOTAL_BIOSEED_ELERIUM, note: '100 Bioseeder Ship segments (1K) + Lasers/Reactor techs' },
+    { id: 'Steel', label: 'Steel', goal: SPACE_DOCK_COST.Steel + SEEDER_PER_SEGMENT.Steel * SEEDER_SEGMENTS, note: 'Space Dock (500K) + 100 Bioseeder Ship segments (2.5M)' },
     { id: 'Helium_3', label: 'Helium-3', goal: 75000, note: 'Prep Ship fuel (75K; 150K in Gravity Well)' },
-    { id: 'Oil', label: 'Oil', goal: 12000, note: 'Moon Base / Outpost upkeep & missions' },
-    { id: 'Coal', label: 'Coal', goal: 100000, note: 'Nanotubes tech (100K) & Nano factory input' }
+    { id: 'Oil', label: 'Oil', goal: 12000, note: 'Moon Base / Mining Outpost upkeep & missions' },
+    { id: 'Coal', label: 'Coal', goal: 100000, note: 'Nano Tubes tech (100K) & Factory Nano Tube input' }
   ];
 
   let state = {
@@ -126,8 +215,7 @@
   }
 
   function titleCase(str) {
-    const s = String(str || 'unknown').replace(/_/g, ' ');
-    return s.replace(/\b\w/g, c => c.toUpperCase());
+    return String(str || 'unknown').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
   }
 
   function fmt(num, digits) {
@@ -174,6 +262,39 @@
     };
   }
 
+  // Exact planet/system UI breadcrumb builder for the player's species
+  function getPlanetNames(speciesId) {
+    const entry = SPECIES_SOLAR[speciesId] || {};
+    return {
+      home: entry.home || 'Homeworld',
+      red: entry.red || 'Red Planet',
+      hell: entry.hell || 'Hell Planet',
+      gas: entry.gas || 'Gas Giant',
+      gas_moon: entry.gas_moon || 'Gas Moon',
+      dwarf: entry.dwarf || 'Dwarf Planet'
+    };
+  }
+
+  function makePaths(planets) {
+    return {
+      city: (name) => `Civilization → City → ${name}`,
+      homeSpace: (name) => `Civilization → Space → ${planets.home} (Home) → ${name}`,
+      moon: (name) => `Civilization → Space → Moon → ${name}`,
+      red: (name) => `Civilization → Space → ${planets.red} (Red Planet) → ${name}`,
+      hell: (name) => `Civilization → Space → ${planets.hell} (Hell Planet) → ${name}`,
+      sun: (name) => `Civilization → Space → Sun → ${name}`,
+      gas: (name) => `Civilization → Space → ${planets.gas} (Gas Giant) → ${name}`,
+      gasMoon: (name) => `Civilization → Space → ${planets.gas_moon} (Gas Moon) → ${name}`,
+      belt: (name) => `Civilization → Space → Asteroid Belt → ${name}`,
+      dwarf: (name) => `Civilization → Space → ${planets.dwarf} (Dwarf Planet) → ${name}`,
+      spaceDock: (name) => `Civilization → Space → ${planets.gas} (Gas Giant) → Space Dock → ${name}`,
+      job: (name) => `Civics → Government → Jobs → ${name}`,
+      crafter: (mat) => `Civics → Government → Crafters Assigned → ${mat}`,
+      factory: (prod) => `Civics → Industry → Factory → ${prod}`,
+      research: (tech) => `Research → ${tech}`
+    };
+  }
+
   // Exact universeAffix & masteryType port from Evolve/src/achieve.js:294-316 & functions.js:1376-1416
   function universeAffix(universe) {
     switch (universe) {
@@ -200,9 +321,7 @@
       const a = achieves[key];
       if (!a) return;
       aLvl += Math.min(5, Number(a.l || 0));
-      if (a[affix]) {
-        uLvl += Math.min(5, Number(a[affix] || 0));
-      }
+      if (a[affix]) uLvl += Math.min(5, Number(a[affix] || 0));
     });
 
     let mRate = universe === 'standard' ? 0.25 : 0.15;
@@ -254,13 +373,7 @@
       throw new Error('Local LZ-String decoder (vendor/lz-string.min.js) failed to load.');
     }
 
-    let jsonStr = null;
-    if (cleaned.startsWith('{')) {
-      jsonStr = cleaned;
-    } else {
-      jsonStr = window.LZString.decompressFromBase64(cleaned);
-    }
-
+    const jsonStr = cleaned.startsWith('{') ? cleaned : window.LZString.decompressFromBase64(cleaned);
     if (!jsonStr || typeof jsonStr !== 'string') {
       throw new Error('Could not decompress save string. Make sure you copied the full Evolve base64 export (Settings → Export).');
     }
@@ -284,11 +397,12 @@
     const race = save.race || {};
     const speciesId = race.species || 'unknown';
     const genus = SPECIES_GENUS[speciesId] || 'unknown';
+    const planets = getPlanetNames(speciesId);
+    const ui = makePaths(planets);
     const universe = race.universe || 'standard';
     const activeChallenges = Object.keys(CHALLENGE_LABELS).filter(k => Boolean(race[k]));
     const noCraft = Boolean(race.no_craft);
     const noTrade = Boolean(race.no_trade);
-    const noCrispr = Boolean(race.no_crispr);
 
     const plasmids = Number(save.prestige?.Plasmid?.count || 0);
     const antiPlasmids = Number(save.prestige?.AntiPlasmid?.count || 0);
@@ -319,41 +433,35 @@
     const wardenclyffe = structInfo(save, 'city', 'wardenclyffe');
     const foundry = structInfo(save, 'city', 'foundry');
     const factory = structInfo(save, 'city', 'factory');
+    const storageYard = structInfo(save, 'city', 'storage_yard');
     const oilDepot = structInfo(save, 'city', 'oil_depot');
     const massDriver = structInfo(save, 'city', 'mass_driver');
     const coalPower = structInfo(save, 'city', 'coal_power');
     const oilPower = structInfo(save, 'city', 'oil_power');
     const fissionPower = structInfo(save, 'city', 'fission_power');
-    const temple = structInfo(save, 'city', 'temple');
 
     const satellite = structInfo(save, 'space', 'satellite');
     const propDepot = structInfo(save, 'space', 'propellant_depot');
     const moonBase = structInfo(save, 'space', 'moon_base');
     const iridiumMine = structInfo(save, 'space', 'iridium_mine');
-    const heliumMine = structInfo(save, 'space', 'helium_mine');
     const observatory = structInfo(save, 'space', 'observatory');
     const spaceport = structInfo(save, 'space', 'spaceport');
-    const redTower = structInfo(save, 'space', 'red_tower');
     const livingQuarters = structInfo(save, 'space', 'living_quarters');
     const garage = structInfo(save, 'space', 'garage');
     const fabrication = structInfo(save, 'space', 'fabrication');
-    const redFactory = structInfo(save, 'space', 'red_factory');
-    const exoticLab = structInfo(save, 'space', 'exotic_lab');
     const ziggurat = structInfo(save, 'space', 'ziggurat');
     const geothermal = structInfo(save, 'space', 'geothermal');
     const swarmControl = structInfo(save, 'space', 'swarm_control');
     const swarmSat = structInfo(save, 'space', 'swarm_satellite');
-    const gasMining = structInfo(save, 'space', 'gas_mining');
     const gasStorage = structInfo(save, 'space', 'gas_storage');
-    const starDock = structInfo(save, 'space', 'star_dock');
+    const spaceDock = structInfo(save, 'space', 'star_dock');
     const outpost = structInfo(save, 'space', 'outpost');
     const drone = structInfo(save, 'space', 'drone');
-    const oilExtractor = structInfo(save, 'space', 'oil_extractor');
     const spaceStation = structInfo(save, 'space', 'space_station');
     const eleriumShip = structInfo(save, 'space', 'elerium_ship');
     const iridiumShip = structInfo(save, 'space', 'iridium_ship');
     const ironShip = structInfo(save, 'space', 'iron_ship');
-    const eleriumContain = structInfo(save, 'space', 'elerium_contain');
+    const eleriumStorage = structInfo(save, 'space', 'elerium_contain');
     const eReactor = structInfo(save, 'space', 'e_reactor');
 
     const probes = structInfo(save, 'starDock', 'probes');
@@ -373,6 +481,16 @@
     const crafterJob = save.civic?.craftsman || {};
     const colonistJob = save.civic?.colonist || {};
     const spaceMinerJob = save.civic?.space_miner || {};
+    const spaceMinerWorkers = Number(spaceMinerJob.workers || 0);
+    const spaceMinerMax = Number(spaceMinerJob.max || 0);
+
+    // Asteroid Belt Support math (Evolve/src/space.js:2165-2336)
+    // Space Station grants 3 Space Miner slots; each Elerium Ship uses 2 support, Iridium/Iron Ship uses 1
+    const beltSupportCap = spaceStation.s_max > 0 ? spaceStation.s_max : spaceMinerWorkers;
+    const beltSupportUsed = (eleriumShip.on * 2) + iridiumShip.on + ironShip.on;
+    const beltShipDemand = (eleriumShip.count * 2) + iridiumShip.count + ironShip.count;
+    const beltSupportFree = Math.max(0, beltSupportCap - beltSupportUsed);
+    const highValueUnpowered = (eleriumShip.count - eleriumShip.on) + (iridiumShip.count - iridiumShip.on);
 
     // Foundry assignments
     const fObj = save.city?.foundry || {};
@@ -395,115 +513,85 @@
     const facNano = Number(facObj.Nano || 0);
     const facStanene = Number(facObj.Stanene || 0);
 
-    // Bottlenecks list
+    // Collections
     const bottlenecks = [];
     const immediateFixes = [];
-    const recommendations = [];
+    const stages = [
+      { id: 1, title: 'Stage 1: Active Bottlenecks & Deficit Fixes', sub: 'Fix starved inputs, power shortfalls, crafter/factory stalls, and Belt support traps first.', items: [] },
+      { id: 2, title: 'Stage 2: Unlock Prerequisites & Storage Caps', sub: 'Clear Knowledge, Elerium, Fuel, and Material storage ceilings + key mission unlocks.', items: [] },
+      { id: 3, title: 'Stage 3: Core Bioseed Production Scaling', sub: 'Multiply Iridium, Neutronium, Elerium, Alloy, Mythril, and Nano Tube output.', items: [] },
+      { id: 4, title: 'Stage 4: Final Assembly & Launch', sub: 'Build Space Dock, Probes, 100 Bioseeder Ship segments, Prep Ship, and launch.', items: [] }
+    ];
     const vollchTips = [];
 
-    function addBottleneck(severity, title, desc, meta) {
-      bottlenecks.push({ severity, title, desc, meta: meta || '' });
+    function addBottleneck(severity, title, desc, where, idTag, meta) {
+      bottlenecks.push({ severity, title, desc, where: where || '', idTag: idTag || '', meta: meta || '' });
     }
-    function addFix(severity, title, desc) {
-      immediateFixes.push({ severity, title, desc });
+    function addFix(severity, title, desc, where, idTag) {
+      immediateFixes.push({ severity, title, desc, where: where || '', idTag: idTag || '' });
     }
-    function addRec(score, title, desc, meta) {
-      recommendations.push({ score, title, desc, meta: meta || '' });
+    function addStageItem(stageNum, severity, title, desc, where, idTag, meta) {
+      stages[stageNum - 1].items.push({ severity, title, desc, where: where || '', idTag: idTag || '', meta: meta || '' });
     }
     function addVollchTip(severity, key, title, desc) {
       vollchTips.push({ severity, key, title, desc });
     }
 
-    // 1. Knowledge Cap vs 425K
-    const knowGap = Math.max(0, TARGET_KNOWLEDGE_CAP - knowledge.max);
-    if (genesisStage >= 5 || knowledge.max >= TARGET_KNOWLEDGE_CAP) {
-      addBottleneck(
-        'ok',
-        'Knowledge Cap ≥ 425K Target',
-        `Current cap ${fmt(knowledge.max)} covers Genesis Ship (425K).${missingTechs.length ? ` ${missingTechs.length} Bioseed tech(s) still remain (${fmt(remainingTechKnowledge)} total Knowledge).` : ' All core Bioseed techs researched.'}`,
-        `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count} · Obs ${observatory.count} · Exo ${exoticLab.count}`
-      );
-    } else if (knowGap > 50000) {
-      addBottleneck(
-        'critical',
-        `Knowledge Cap Short by ${fmt(knowGap)}`,
-        `Genesis Ship tech (genesis_ship) requires 425K Knowledge; you have ${fmt(knowledge.max)} (${Math.round(knowledge.max / TARGET_KNOWLEDGE_CAP * 100)}%). Focus on Observatories (+5K each), Wardenclyffes (supercollider/satellite scaled), and Satellites (+750 each & +4% to Wardenclyffes).`,
-        `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count} · Obs ${observatory.count} · Exo ${exoticLab.count}`
-      );
+    // ------------------------------------------------------------------
+    // STAGE 1 & IMMEDIATE FIXES: Power, Inputs, Crafters, Factory, Belt Support
+    // ------------------------------------------------------------------
+
+    // Power
+    if (powerMW < 0) {
+      const pwrName = (techLevel(save, 'elerium') >= 2 && elerium.max >= 180) ? 'Elerium Reactor' : 'Geothermal Plant';
+      const pwrWhere = pwrName === 'Elerium Reactor' ? ui.dwarf('Elerium Reactor') : ui.hell('Geothermal Plant');
+      const pwrId = pwrName === 'Elerium Reactor' ? 'space-e_reactor' : 'space-geothermal';
+      addBottleneck('critical', `Power Deficit (${fmt(powerMW)} MW)`, 'Negative power browns out Space buildings — threatening Elerium Storage cap, Mining Outpost Neutronium, Moon/Red support, and Factories.', pwrWhere, pwrId, `CoalPwr ${coalPower.on}/${coalPower.count} · OilPwr ${oilPower.on}/${oilPower.count} · Fission ${fissionPower.on}/${fissionPower.count} · Geo ${geothermal.on}/${geothermal.count} · E-Reactor ${eReactor.on}/${eReactor.count}`);
+      addFix('critical', `Restore Power Margin (${pwrName})`, `Power is ${fmt(powerMW)} MW. Build ${pwrName} (or Fission Reactor / Swarm Satellites) to restore Space buildings.`, pwrWhere, pwrId);
+      addStageItem(1, 'critical', pwrName, `Power is negative (${fmt(powerMW)} MW). Add generation before expanding Space support or Elerium Storage.`, pwrWhere, pwrId);
+    } else if (powerMW < 10) {
+      addBottleneck('warning', `Low Power Buffer (+${fmt(powerMW)} MW)`, 'One new Elerium Storage (6 MW) or Spaceport (5 MW) will drop power near zero. Build spare generation before expanding.', ui.hell('Geothermal Plant'), 'space-geothermal', `Geo ${geothermal.on}/${geothermal.count} · Swarm ${swarmSat.count}/${swarmControl.s_max} · E-Reactor ${eReactor.on}/${eReactor.count}`);
+      addStageItem(1, 'warning', 'Geothermal Plant / Swarm Satellite', `Only +${fmt(powerMW)} MW spare. One Elerium Storage needs 6 MW and one Spaceport needs 5 MW.`, ui.hell('Geothermal Plant'), 'space-geothermal', 'Geothermal: +8 MW (0.5 He-3/s)');
     } else {
-      addBottleneck(
-        'warning',
-        `Knowledge Cap Close (${fmt(knowGap)} remaining)`,
-        `Almost at 425K for genesis_ship. One more Observatory (+5K) or a couple Satellites/Wardenclyffes will clear the cap.`,
-        `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count} · Obs ${observatory.count}`
-      );
+      addBottleneck('ok', `Power Surplus (+${fmt(powerMW)} MW)`, 'Healthy energy headroom for Space expansion.', ui.hell('Geothermal Plant'), 'space-geothermal', `Geo ${geothermal.on}/${geothermal.count} · Swarm ${swarmSat.count}/${swarmControl.s_max} · E-Reactor ${eReactor.on}/${eReactor.count}`);
     }
 
-    // 2. Star Dock & Genesis Ship / Seeder / Probes
-    if (seeder.count >= SEEDER_SEGMENTS && starDock.count >= 1) {
-      if (probes.count >= TARGET_PROBES && helium.amount >= prepCostHe) {
-        addBottleneck(
-          'ok',
-          'Genesis Ship Ready to Launch!',
-          `Star Dock built, 100/100 Seeder segments complete, ${probes.count} Probes built, and Helium-3 (${fmt(helium.amount)}) covers Prep Ship (${fmt(prepCostHe)}).`,
-          `genesis stage ${genesisStage} · Probes ${probes.count}`
-        );
-      } else {
-        addBottleneck(
-          'warning',
-          'Genesis Ship Built — Prep/Probes Remaining',
-          `100/100 Seeders complete. Remaining: ${probes.count < TARGET_PROBES ? `${TARGET_PROBES - probes.count} Probe(s)` : 'Probes ready'}${helium.amount < prepCostHe ? `, ${fmt(prepCostHe - helium.amount)} more Helium-3 for Prep Ship` : ''}.`,
-          `He-3 ${fmt(helium.amount)} / ${fmt(prepCostHe)} · Probes ${probes.count}/${TARGET_PROBES}`
-        );
-      }
-    } else if (starDock.count >= 1) {
-      const remSeg = SEEDER_SEGMENTS - seeder.count;
-      const needNano = Math.max(0, remSeg * SEEDER_PER_SEGMENT.Nano_Tube - nano.amount);
-      const needNeut = Math.max(0, remSeg * SEEDER_PER_SEGMENT.Neutronium - neutronium.amount);
-      const needEler = Math.max(0, remSeg * SEEDER_PER_SEGMENT.Elerium - elerium.amount);
-      const sev = (needNano > 250000 || needNeut > 5000 || needEler > 200) ? 'critical' : 'warning';
-      addBottleneck(
-        sev,
-        `Genesis Ship Construction (${seeder.count}/100 Seeders)`,
-        `Remaining for 100 Seeders: ${fmt(needNano)} Nano Tubes, ${fmt(needNeut)} Neutronium, ${fmt(needEler)} Elerium, ${fmt(Math.max(0, remSeg * SEEDER_PER_SEGMENT.Steel - steel.amount))} Steel.`,
-        `Star Dock ✓ · Probes ${probes.count}/${TARGET_PROBES}`
-      );
-    } else {
-      addBottleneck(
-        genesisStage >= 3 ? 'critical' : 'warning',
-        'Star Dock Not Built Yet',
-        `Requires 1.5M $, 500K Steel, 10K He-3, 250K Nano Tubes, 10K Mythril (plus star_dock tech at 380K Knowledge). Current Mythril: ${fmt(mythril.amount)}, Nano Tubes: ${fmt(nano.amount)}.`,
-        `genesis stage ${genesisStage} · Steel ${fmt(steel.amount)} · He-3 ${fmt(helium.amount)}`
-      );
+    // Input Starvation Chains (negative diff or critically dry while active)
+    if (alloy.display && alloy.diff < 0) {
+      const msg = `Alloy is ${fmtRate(alloy.diff)} (${fmt(alloy.amount)} stored), stalling Mythril crafting, Moon/Red buildings, and Space Probes.`;
+      addBottleneck('critical', `Alloy Deficit (${fmtRate(alloy.diff)})`, msg, ui.factory('Alloy'), 'city-factory', `Alloy factories: ${facAlloy}/${facOn}`);
+      addFix('critical', `Fix Alloy Deficit (${fmtRate(alloy.diff)})`, `${msg} Shift factories from Polymer → Alloy (and verify Copper/Aluminium are positive).`, ui.factory('Alloy'), 'city-factory');
+      addStageItem(1, 'critical', 'Factory → Alloy', msg, ui.factory('Alloy'), 'city-factory', `Current: ${facAlloy} Alloy · ${facPolymer} Polymer`);
+    }
+    if (neutronium.display && neutronium.diff < 0) {
+      const msg = `Neutronium is ${fmtRate(neutronium.diff)} (${fmt(neutronium.amount)} stored), stalling Nano Tube production and 100 Bioseeder Ship segments.`;
+      addBottleneck('critical', `Neutronium Deficit (${fmtRate(neutronium.diff)})`, msg, ui.gasMoon('Mining Outpost'), 'space-outpost', `Outposts: ${outpost.on}/${outpost.count} · Drones: ${drone.count}`);
+      addFix('critical', `Fix Neutronium Deficit (${fmtRate(neutronium.diff)})`, `${msg} Build Mining Outpost or Mining Drone on ${planets.gas_moon} (Gas Moon).`, ui.gasMoon('Mining Outpost'), 'space-outpost');
+      addStageItem(1, 'critical', 'Mining Outpost / Mining Drone', msg, ui.gasMoon('Mining Outpost'), 'space-outpost', `Outposts: ${outpost.on}/${outpost.count} · Drones: ${drone.count}`);
+    }
+    if (coal.display && coal.diff < 0 && nanoUnlocked) {
+      const msg = `Coal is ${fmtRate(coal.diff)} (${fmt(coal.amount)} stored), starving Nano Tube factories.`;
+      addBottleneck('warning', `Coal Deficit (${fmtRate(coal.diff)})`, msg, ui.city('Coal Mine'), 'city-coal_mine', `Coal: ${fmt(coal.amount)}/${fmt(coal.max)}`);
+      addFix('warning', `Fix Coal Deficit (${fmtRate(coal.diff)})`, msg, ui.city('Coal Mine'), 'city-coal_mine');
+    }
+    if (helium.display && helium.diff < 0) {
+      const msg = `Helium-3 is ${fmtRate(helium.diff)} (${fmt(helium.amount)} stored), threatening Spaceport, Space Station, Geothermal Plant, and Prep Ship fuel.`;
+      addBottleneck('critical', `Helium-3 Deficit (${fmtRate(helium.diff)})`, msg, ui.gas('Helium-3 Collector'), 'space-gas_mining', `He-3: ${fmt(helium.amount)}/${fmt(helium.max)}`);
+      addFix('critical', `Fix Helium-3 Deficit (${fmtRate(helium.diff)})`, msg, ui.gas('Helium-3 Collector'), 'space-gas_mining');
+      addStageItem(1, 'critical', 'Helium-3 Collector', msg, ui.gas('Helium-3 Collector'), 'space-gas_mining');
+    }
+    if (oil.display && oil.diff < 0) {
+      const msg = `Oil is ${fmtRate(oil.diff)} (${fmt(oil.amount)} stored), threatening Moon Bases and Mining Outposts (Neutronium).`;
+      addBottleneck('warning', `Oil Deficit (${fmtRate(oil.diff)})`, msg, ui.gasMoon('Oil Extractor'), 'space-oil_extractor', `Oil: ${fmt(oil.amount)}/${fmt(oil.max)}`);
+      addFix('warning', `Fix Oil Deficit (${fmtRate(oil.diff)})`, msg, ui.gasMoon('Oil Extractor'), 'space-oil_extractor');
     }
 
-    // 3. Elerium Cap & Dwarf Planet
-    if (elerium.display && elerium.max < 100) {
-      addBottleneck(
-        'critical',
-        `Elerium Cap Severely Limited (${fmt(elerium.max)})`,
-        `Lasers needs 100 Elerium, Elerium Reactor needs 180 Elerium, and 100 Seeders need 1,000 total. ${dwarfUnlocked ? 'Build Elerium Containment on Dwarf Planet (+100 cap each, 6 MW).' : 'Launch Dwarf Planet Mission (45K He-3) after elerium_tech (20 Elerium) to unlock Elerium Containment (+100 cap each).'}`,
-        `Dwarf: ${dwarfUnlocked ? 'Unlocked' : 'Locked'} · Containment: ${eleriumContain.count} · Ships: ${eleriumShip.on}/${eleriumShip.count}`
-      );
-    } else if (elerium.display && elerium.max < 250) {
-      addBottleneck(
-        'warning',
-        `Elerium Cap Low (${fmt(elerium.max)})`,
-        `Optional quantum_computing costs 250 Elerium and e_reactor costs 180 Elerium. Adding 1–2 Elerium Containments removes this ceiling.`,
-        `Containment: ${eleriumContain.count} · Ships: ${eleriumShip.on}/${eleriumShip.count}`
-      );
-    }
-
-    // 4. Foundry Crafters / No Manual Crafting Check
+    // Foundry Crafters (No Manual Crafting)
     if (noCraft) {
       if (totalCraftersMax > 0 && totalCraftersAssigned === 0) {
-        addBottleneck(
-          'critical',
-          'No Manual Crafting: 0 Foundry Crafters Assigned',
-          `You have ${totalCraftersMax} crafter slots, all idle! Manual crafting is disabled under No Manual Crafting, stalling Plywood, Brick, Wrought Iron, Sheet Metal, and Mythril at 0/s.`,
-          `Foundry ${foundry.count} · Fabrication ${fabrication.count}`
-        );
-        addFix('critical', 'Assign Foundry Crafters', `Put your ${totalCraftersMax} idle crafters to work immediately (and enable autoCraftsmen in Vollch).`);
+        addBottleneck('critical', '0 Crafters Assigned (No Manual Crafting)', `You have ${totalCraftersMax} crafter slots, all idle! Manual crafting is disabled, stalling Plywood, Brick, Wrought Iron, Sheet Metal, and Mythril at 0/s.`, ui.crafter('Mythril'), 'city-foundry', `Foundry ${foundry.count} · Fabrication ${fabrication.count}`);
+        addFix('critical', 'Assign Crafters Now', `Assign your ${totalCraftersMax} idle crafters (and enable autoCraftsmen in Vollch).`, ui.crafter('Mythril'), 'city-foundry');
+        addStageItem(1, 'critical', 'Crafters Assigned', `0/${totalCraftersMax} crafters assigned under No Manual Crafting — all crafted materials are frozen at 0/s.`, ui.crafter('Mythril'), 'city-foundry');
       } else if (singleDumpCraft) {
         const starvedInputs = singleDumpCraft.inputs.filter(inp => {
           const r = resInfo(save, inp.id);
@@ -511,222 +599,249 @@
         });
         addBottleneck(
           starvedInputs.length > 0 ? 'critical' : 'warning',
-          `No Manual Crafting: 100% of Crafters Dumped on ${singleDumpCraft.label}`,
-          `${singleDumpCraft.assigned}/${totalCraftersMax} crafters are assigned to ${singleDumpCraft.label}, leaving the other 4 craftables at 0/s.${starvedInputs.length ? ` Raw input starved: ${starvedInputs.map(i => `${i.id} (${fmt(resInfo(save, i.id).amount)}, ${fmtRate(resInfo(save, i.id).diff)})`).join(', ')}.` : ''}`,
+          `100% of Crafters Dumped on ${singleDumpCraft.label}`,
+          `${singleDumpCraft.assigned}/${totalCraftersMax} crafters are assigned to ${singleDumpCraft.label}, leaving the other 4 craftables at 0/s.${starvedInputs.length ? ` Raw input starved: ${starvedInputs.map(i => `${i.label} (${fmt(resInfo(save, i.id).amount)}, ${fmtRate(resInfo(save, i.id).diff)})`).join(', ')}.` : ''}`,
+          ui.crafter(singleDumpCraft.label),
+          'city-foundry',
           `Mythril ${fmt(mythril.amount)} (${fmtRate(mythril.diff)}) · Alloy ${fmt(alloy.amount)} (${fmtRate(alloy.diff)})`
         );
         if (starvedInputs.length > 0) {
-          addFix('critical', `Fix ${singleDumpCraft.label} Input Starvation`, `${starvedInputs.map(i => i.id).join(' & ')} is running dry while all ${singleDumpCraft.assigned} crafters craft ${singleDumpCraft.label}. Move some crafters off ${singleDumpCraft.label} or boost input production.`);
+          addFix('critical', `Pull Crafters Off ${singleDumpCraft.label}`, `${starvedInputs.map(i => i.label).join(' & ')} is running dry while ${singleDumpCraft.assigned}/${totalCraftersMax} crafters craft ${singleDumpCraft.label}. Split crafters across Plywood/Brick/Wrought Iron/Sheet Metal.`, ui.crafter(singleDumpCraft.label), 'city-foundry');
+          addStageItem(1, 'critical', `Crafters Assigned → Rebalance ${singleDumpCraft.label}`, `${singleDumpCraft.assigned}/${totalCraftersMax} crafters on ${singleDumpCraft.label} are draining ${starvedInputs.map(i => i.label).join(' & ')}.`, ui.crafter(singleDumpCraft.label), 'city-foundry');
         } else {
-          addFix('warning', 'Spread Foundry Crafters', `Split ${totalCraftersMax} crafters instead of 100% on ${singleDumpCraft.label} so Plywood/Brick/Wrought Iron/Sheet Metal stay stocked.`);
+          addFix('warning', `Spread Crafters Beyond ${singleDumpCraft.label}`, `All ${totalCraftersMax} crafters are on ${singleDumpCraft.label}; move a share to keep Plywood, Brick, Wrought Iron, and Sheet Metal stocked.`, ui.crafter(singleDumpCraft.label), 'city-foundry');
         }
       } else if (zeroAssignedCrafts.length > 0) {
-        addBottleneck(
-          'warning',
-          `Unassigned Craftables (${zeroAssignedCrafts.map(c => c.label).join(', ')})`,
-          `Under No Manual Crafting, these displayed craftables have 0 crafters assigned and produce 0/s.`,
-          `Assigned ${totalCraftersAssigned}/${totalCraftersMax}`
-        );
+        addBottleneck('warning', `0 Crafters on ${zeroAssignedCrafts.map(c => c.label).join(', ')}`, 'Under No Manual Crafting, these craftables produce 0/s with no crafters assigned.', ui.crafter(zeroAssignedCrafts[0].label), 'city-foundry', `Assigned ${totalCraftersAssigned}/${totalCraftersMax}`);
       } else if (totalCraftersMax > 0) {
-        addBottleneck(
-          'ok',
-          'Foundry Crafters Balanced',
-          `${totalCraftersAssigned}/${totalCraftersMax} crafters assigned across Bioseed craftables.`,
-          `Mythril ${fmt(mythril.amount)} (${fmtRate(mythril.diff)})`
-        );
+        addBottleneck('ok', 'Crafters Assigned Balanced', `${totalCraftersAssigned}/${totalCraftersMax} crafters spread across Bioseed craftables.`, ui.crafter('Mythril'), 'city-foundry', `Mythril ${fmt(mythril.amount)} (${fmtRate(mythril.diff)})`);
       }
     }
 
-    // 5. Factory Allocation (Alloy / Polymer / Nanotubes / Stanene)
+    // Factory Allocation
     if (facTotal > 0) {
       if (facStanene > 0) {
-        addBottleneck(
-          'warning',
-          `${facStanene} Factor${facStanene === 1 ? 'y' : 'ies'} Wasted on Stanene`,
-          `Stanene is not needed for Bioseed and burns both Aluminium and Nano Tubes.`,
-          `Factory split: Alloy ${facAlloy} · Poly ${facPolymer} · Nano ${facNano} · Stanene ${facStanene}`
-        );
-        addFix('warning', 'Disable Stanene Factories', `Reassign all ${facStanene} Stanene factories to Alloy or Nano Tubes.`);
+        addBottleneck('warning', `${facStanene} Factor${facStanene === 1 ? 'y' : 'ies'} Wasted on Stanene`, 'Stanene is unused for Bioseed and burns both Aluminium and Nano Tubes.', ui.factory('Stanene'), 'city-factory', `Alloy ${facAlloy} · Polymer ${facPolymer} · Nano ${facNano} · Stanene ${facStanene}`);
+        addFix('warning', 'Stop Stanene Production', `Reassign ${facStanene} Stanene factories to Alloy or Nano Tube.`, ui.factory('Stanene'), 'city-factory');
+        addStageItem(1, 'warning', 'Factory → Disable Stanene', `Reassign ${facStanene} factories burning Aluminium & Nano Tube.`, ui.factory('Stanene'), 'city-factory');
       }
-
       if (nanoUnlocked && facNano === 0) {
-        addBottleneck(
-          'critical',
-          '0 Factories Assigned to Nano Tubes',
-          `Nano Tubes are unlocked and you need 1,450,000 total (250K Star Dock + 1.2M Seeders), but 0 factories are producing them.`,
-          `Neutronium ${fmt(neutronium.amount)} (${fmtRate(neutronium.diff)}) · Coal ${fmt(coal.amount)} (${fmtRate(coal.diff)})`
-        );
-        addFix('critical', 'Turn On Nano Tube Factories', `Shift idle/Polymer factories to Nano Tubes (requires Coal + Neutronium).`);
-      } else if (nanoUnlocked && facNano > 0 && (neutronium.diff < 0 || coal.amount < 100 || neutronium.amount < 10)) {
-        addBottleneck(
-          'warning',
-          'Nano Tube Inputs Tight',
-          `Coal (${fmt(coal.amount)}, ${fmtRate(coal.diff)}) or Neutronium (${fmt(neutronium.amount)}, ${fmtRate(neutronium.diff)}) may throttle ${facNano} Nano Tube factories.`,
-          `Nano Tubes: ${fmt(nano.amount)} (${fmtRate(nano.diff)})`
-        );
+        addBottleneck('critical', '0 Factories Making Nano Tube', 'Nano Tube is unlocked and you need 1,450,000 total (250K Space Dock + 1.2M Bioseeder Ship).', ui.factory('Nano Tube'), 'city-factory', `Neutronium ${fmt(neutronium.amount)} (${fmtRate(neutronium.diff)}) · Coal ${fmt(coal.amount)} (${fmtRate(coal.diff)})`);
+        addFix('critical', 'Assign Factories to Nano Tube', 'Move idle/Polymer factories to Nano Tube (uses Coal + Neutronium).', ui.factory('Nano Tube'), 'city-factory');
+        addStageItem(1, 'critical', 'Factory → Nano Tube', '0 factories assigned while 1.45M Nano Tube is required.', ui.factory('Nano Tube'), 'city-factory');
       }
-
       if (alloy.amount < 500 && alloy.diff <= 0 && facPolymer > facAlloy) {
-        addBottleneck(
-          'critical',
-          `Alloy Starved While ${facPolymer}/${facOn} Factories Make Polymer`,
-          `Alloy is at ${fmt(alloy.amount)} (${fmtRate(alloy.diff)}) while Polymer has ${facPolymer} factories assigned. Mythril crafting, Moon/Red buildings, and Probes all depend on Alloy.`,
-          `Factory split: Alloy ${facAlloy} · Poly ${facPolymer} · Nano ${facNano}`
-        );
-        addFix('critical', 'Shift Factories from Polymer → Alloy', `Move 2–4 factories from Polymer (${fmt(polymer.amount)}) to Alloy (${fmt(alloy.amount)}).`);
+        addBottleneck('critical', `Alloy Starved (${facAlloy} Alloy vs ${facPolymer} Polymer)`, `Alloy is at ${fmt(alloy.amount)} (${fmtRate(alloy.diff)}) while ${facPolymer}/${facOn} factories make Polymer.`, ui.factory('Alloy'), 'city-factory', `Polymer stored: ${fmt(polymer.amount)}/${fmt(polymer.max)}`);
+        if (!immediateFixes.some(f => f.title.includes('Alloy'))) {
+          addFix('critical', 'Shift Factories: Polymer → Alloy', `Move 2–4 factories from Polymer (${fmt(polymer.amount)}) to Alloy (${fmt(alloy.amount)}).`, ui.factory('Alloy'), 'city-factory');
+        }
       }
-
       if (facStanene === 0 && (!nanoUnlocked || facNano > 0) && !(alloy.amount < 500 && alloy.diff <= 0)) {
-        addBottleneck(
-          'ok',
-          'Factory Allocation Healthy',
-          `Active factories (${facOn}/${facTotal}): Alloy ${facAlloy}, Polymer ${facPolymer}, Nano ${facNano}.`,
-          `Alloy ${fmtRate(alloy.diff)} · Nano ${fmtRate(nano.diff)}`
-        );
+        addBottleneck('ok', 'Factory Allocation Healthy', `Active factories (${facOn}/${facTotal}): Alloy ${facAlloy}, Polymer ${facPolymer}, Nano Tube ${facNano}.`, ui.factory('Alloy'), 'city-factory', `Alloy ${fmtRate(alloy.diff)} · Nano Tube ${fmtRate(nano.diff)}`);
       }
     }
 
-    // 6. Iridium & Neutronium Supply
-    if (iridiumMine.count <= 1 && iridiumShip.count === 0) {
-      addBottleneck(
-        'critical',
-        'Iridium Production Bottlenecked',
-        `Only ${iridiumMine.count} Moon Iridium Mine (0.035/s base) and 0 Belt Iridium Ships (0.055–0.08/s base). Mythril (100 Iridium each) and Probes (12K base) depend heavily on Belt Iridium Ships.`,
-        `Iridium: ${fmt(iridium.amount)} / ${fmt(iridium.max)} (${fmtRate(iridium.diff)}) · Trade: ${iridium.trade}`
-      );
-    } else if (iridiumShip.count < 3 && techLevel(save, 'asteroid') >= 2) {
-      addBottleneck(
-        'warning',
-        `Low Belt Iridium Ships (${iridiumShip.count})`,
-        `Adding Belt Iridium Ships multiplies Iridium income faster than Moon mines and helps trigger Elerium discovery if not yet found.`,
-        `Iridium: ${fmt(iridium.amount)} (${fmtRate(iridium.diff)})`
-      );
+    // Space Miners vs Asteroid Belt Support Cap (Dependency-Aware!)
+    if (techLevel(save, 'asteroid') >= 2) {
+      const beltMeta = `Stations: ${spaceStation.on}/${spaceStation.count} · Miners: ${spaceMinerWorkers}/${spaceMinerMax} · Support: ${beltSupportUsed}/${beltSupportCap} · Ships On/Built: El ${eleriumShip.on}/${eleriumShip.count}, Ir ${iridiumShip.on}/${iridiumShip.count}, Fe ${ironShip.on}/${ironShip.count}`;
+
+      if (spaceStation.count === 0 || spaceStation.on === 0) {
+        addBottleneck('critical', 'No Active Space Station (Belt Support 0/0)', 'Build and power a Space Station in the Asteroid Belt to unlock Space Miners and mining ships.', ui.belt('Space Station'), 'space-space_station', beltMeta);
+        addFix('critical', 'Build/Power Space Station', 'Belt Support is 0/0. Power a Space Station before trying to assign Space Miners.', ui.belt('Space Station'), 'space-space_station');
+      } else if (beltShipDemand > spaceMinerMax) {
+        // True blocker is Space Station capacity, NOT unassigned jobs!
+        addBottleneck('warning', `Belt Support Cap Maxed by Ships (${beltShipDemand} needed > ${spaceMinerMax} max)`, `Your mining ships need ${beltShipDemand} Belt Support, but ${spaceStation.on} Space Station(s) only grant ${spaceMinerMax} Space Miner slots. Build more Space Stations first.`, ui.belt('Space Station'), 'space-space_station', beltMeta);
+        addFix('warning', 'Build Space Station (Not Just Miners)', `Belt ship demand (${beltShipDemand}) exceeds your ${spaceStation.on} Space Station capacity (${spaceMinerMax} max). Build more Space Stations before assigning more Space Miners.`, ui.belt('Space Station'), 'space-space_station');
+      } else if (spaceMinerWorkers < spaceMinerMax && beltShipDemand > spaceMinerWorkers) {
+        const usable = Math.min(spaceMinerMax - spaceMinerWorkers, beltShipDemand - spaceMinerWorkers);
+        addBottleneck('warning', `${usable} Space Miner Slot(s) Limiting Built Ships`, `You have ${spaceMinerWorkers}/${spaceMinerMax} Space Miners assigned, while built ships need ${beltShipDemand} support. Assigning ${usable} more Space Miner(s) unlocks existing ships.`, ui.job('Space Miner'), 'job-space_miner', beltMeta);
+        addFix('warning', `Assign ${usable} Space Miner(s)`, `Built Belt ships need ${beltShipDemand} support, but only ${spaceMinerWorkers} Space Miners are assigned (max ${spaceMinerMax}).`, ui.job('Space Miner'), 'job-space_miner');
+      } else if (spaceMinerWorkers < spaceMinerMax && beltShipDemand <= spaceMinerWorkers) {
+        addBottleneck('ok', `Space Miners Sufficient for Built Ships (${spaceMinerWorkers}/${spaceMinerMax})`, `Current ships only need ${beltShipDemand} support (using ${beltSupportUsed}/${beltSupportCap}). No extra Space Miners needed until you build more ships.`, ui.belt('Iridium Mining Ship'), 'space-iridium_ship', beltMeta);
+      }
+
+      if (ironShip.on > 0 && highValueUnpowered > 0) {
+        addBottleneck('warning', `Iron Mining Ships Consuming Support Over Iridium/Elerium`, `${ironShip.on} active Iron Mining Ship(s) are using Belt Support while ${highValueUnpowered} Iridium/Elerium ship(s) are unpowered. Power down Iron Mining Ships first!`, ui.belt('Iron Mining Ship'), 'space-iron_ship', beltMeta);
+        addFix('warning', 'Prioritize Iridium/Elerium Over Iron Ships', `Turn off ${ironShip.on} Iron Mining Ship(s) so active Belt Support goes to Iridium/Elerium ships.`, ui.belt('Iron Mining Ship'), 'space-iron_ship');
+        addStageItem(1, 'warning', 'Power Off Iron Mining Ships', `${ironShip.on} Iron Mining Ship(s) are taking Belt Support while higher-value Iridium/Elerium ships sit unpowered.`, ui.belt('Iron Mining Ship'), 'space-iron_ship');
+      }
+
+      if (ironShip.count > 0 && ironShip.on === 0 && iridiumShip.on === 0 && !elerium.display) {
+        addFix('critical', 'Turn On Belt Iron/Iridium Mining Ships', 'Elerium discovery requires at least 1 active Iron or Iridium Mining Ship in the Asteroid Belt (Evolve/src/main.js:10885).', ui.belt('Iron Mining Ship'), 'space-iron_ship');
+        addStageItem(1, 'critical', 'Enable Iron Mining Ship (Elerium Discovery)', `All ${ironShip.count} Iron Mining Ships are OFF — Elerium cannot be discovered until at least one Belt ship runs.`, ui.belt('Iron Mining Ship'), 'space-iron_ship');
+      }
     }
 
-    if (outpost.count > 0 && neutronium.diff < 0.25) {
-      addBottleneck(
-        'warning',
-        `Slow Neutronium Income (${fmtRate(neutronium.diff)})`,
-        `You need 24,000 Neutronium for 100 Seeders plus Nano Tube factory upkeep. Build more Gas Moon Outposts (+0.025/s base) and Drones (+6% each, +12% w/ Iron Will 3).`,
-        `Outposts: ${outpost.on}/${outpost.count} · Drones: ${drone.count}`
-      );
-    }
+    // ------------------------------------------------------------------
+    // STAGE 2: Unlock Prerequisites & Storage Caps
+    // ------------------------------------------------------------------
 
-    // 7. Power & Space Support Health
-    if (powerMW < 0) {
-      addBottleneck(
-        'critical',
-        `Power Deficit (${fmt(powerMW)} MW)`,
-        `Negative power browns out Space buildings — threatening Elerium Containment cap, Outpost Neutronium, Moon/Red support, and Factories.`,
-        `CoalPwr ${coalPower.on}/${coalPower.count} · OilPwr ${oilPower.on}/${oilPower.count} · Fission ${fissionPower.on}/${fissionPower.count} · Geo ${geothermal.on}/${geothermal.count} · E-Reactor ${eReactor.on}/${eReactor.count}`
-      );
-      addFix('critical', 'Restore Positive Power Margin', 'Add Geothermal (+8 MW), Fission (+14–18 MW), Swarm Satellites, or Elerium Reactor (+25 MW).');
-    } else if (powerMW < 10) {
-      addBottleneck(
-        'warning',
-        `Low Power Buffer (+${fmt(powerMW)} MW)`,
-        `One new Elerium Containment (6 MW) or Spaceport (5 MW) will drop power near zero. Build spare generation before expanding.`,
-        `Geo ${geothermal.on}/${geothermal.count} · Swarm ${swarmSat.count}/${swarmControl.s_max} · E-Reactor ${eReactor.on}/${eReactor.count}`
-      );
-    } else {
-      addBottleneck(
-        'ok',
-        `Power Surplus (+${fmt(powerMW)} MW)`,
-        `Healthy energy headroom for Space expansion.`,
-        `Geo ${geothermal.on}/${geothermal.count} · Swarm ${swarmSat.count}/${swarmControl.s_max} · E-Reactor ${eReactor.on}/${eReactor.count}`
-      );
-    }
-
-    // Support checks
+    // Red Planet Spaceport gate
     if (techLevel(save, 'space') >= 4 && spaceport.count === 0) {
-      addBottleneck(
-        'critical',
-        'Red Planet Spaceport Not Built',
-        `You unlocked Red Planet, yet Spaceport count is 0 — blocking Living Quarters (Colonists), Ziggurat scaling, Red Garage storage, and Fabrication crafters.`,
-        `Red support: 0/0 · Colonists: ${Number(colonistJob.workers || 0)}/${Number(colonistJob.max || 0)}`
-      );
-      addFix('critical', 'Build First Red Planet Spaceport', 'Unlocks Colonists, Living Quarters, Red Garage, and Fabrication (+1 crafter & +2% crafting/colonist).');
+      addBottleneck('critical', 'Spaceport Not Built (Red Planet Locked)', `You unlocked ${planets.red} (Red Planet), yet Spaceport count is 0 — blocking Living Quarters (Colonists), Ziggurat bonuses, Garage storage, and Fabrication crafters.`, ui.red('Spaceport'), 'space-spaceport', `Colonists: ${Number(colonistJob.workers || 0)}/${Number(colonistJob.max || 0)}`);
+      addFix('critical', `Build First Spaceport on ${planets.red}`, `Unlocks Colonists, Living Quarters, Garage, Fabrication, and Ziggurat scaling.`, ui.red('Spaceport'), 'space-spaceport');
+      addStageItem(2, 'critical', 'Spaceport', `0 built on ${planets.red} (Red Planet). Mandatory to unlock Colonists, Living Quarters, Fabrication, and Garage.`, ui.red('Spaceport'), 'space-spaceport', '5 MW + 1.25 He-3/s + 25 Food/s');
     }
 
-    if (spaceStation.count > 0 && spaceMinerJob.workers < spaceMinerJob.max) {
-      addBottleneck(
-        'warning',
-        `Unstaffed Space Miners (${spaceMinerJob.workers}/${spaceMinerJob.max})`,
-        `${spaceMinerJob.max - spaceMinerJob.workers} Space Miner slot(s) are empty, leaving Belt Iron/Iridium/Elerium ships unstaffed.`,
-        `Stations: ${spaceStation.on}/${spaceStation.count} · Belt support: ${spaceStation.support}/${spaceStation.s_max}`
-      );
-      addFix('warning', 'Staff Space Miners', `Assign ${spaceMinerJob.max - spaceMinerJob.workers} more Space Miners to power Belt ships.`);
+    // Knowledge Cap -> 425K
+    const knowGap = Math.max(0, TARGET_KNOWLEDGE_CAP - knowledge.max);
+    if (genesisStage >= 5 || knowledge.max >= TARGET_KNOWLEDGE_CAP) {
+      addBottleneck('ok', 'Knowledge Cap ≥ 425K Target', `Current cap ${fmt(knowledge.max)} covers Genesis Ship (425K).${missingTechs.length ? ` ${missingTechs.length} Bioseed tech(s) still remain (${fmt(remainingTechKnowledge)} total Knowledge).` : ' All core Bioseed techs researched.'}`, ui.research('Genesis Ship'), 'tech-genesis_ship', `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count} · Obs ${observatory.count}`);
+    } else {
+      const sev = knowGap > 50000 ? 'critical' : 'warning';
+      addBottleneck(sev, `Knowledge Cap Short by ${fmt(knowGap)}`, `Genesis Ship tech needs 425K Knowledge cap (current: ${fmt(knowledge.max)}, ${Math.round(knowledge.max / TARGET_KNOWLEDGE_CAP * 100)}%). Best gains: Observatory (+5K each), Wardenclyffe (Supercollider/Satellite scaled), and Satellite (+750 each & +4% to all Wardenclyffes).`, ui.moon('Observatory'), 'space-observatory', `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count} · Obs ${observatory.count}`);
+      addStageItem(2, sev, `Raise Knowledge Cap (+${fmt(knowGap)} needed)`, `Build Observatory (+5K each on Moon), Satellite (+750 & +4% to all ${wardenclyffe.count} Wardenclyffes), or Wardenclyffe.`, ui.moon('Observatory'), 'space-observatory', `Current ${fmt(knowledge.max)} / 425K`);
     }
 
-    // Check unpowered ships/buildings
-    if (ironShip.count > 0 && ironShip.on === 0 && !elerium.display) {
-      addFix('critical', 'Turn On Belt Iron Ships', `All ${ironShip.count} Iron Ships are OFF — Elerium discovery requires active Iron/Iridium Ships (Evolve/src/main.js:10885).`);
+    // Elerium Cap & Dwarf Planet
+    if (elerium.display && elerium.max < 100) {
+      const where = dwarfUnlocked ? ui.dwarf('Elerium Storage') : ui.dwarf(`${planets.dwarf} Mission`);
+      const idTag = dwarfUnlocked ? 'space-elerium_contain' : 'space-dwarf_mission';
+      const msg = dwarfUnlocked
+        ? `Cap is ${fmt(elerium.max)}. Need 100 for Lasers, 180 for Elerium Reactor, and 1,000 total for 100 Bioseeder Ship segments. Build Elerium Storage (+100 cap each, 6 MW).`
+        : `Cap is ${fmt(elerium.max)} — cannot hold Lasers (100) or Elerium Reactor (180). Launch ${planets.dwarf} Mission (45K He-3) after Elerium Theory (20 Elerium) to unlock Elerium Storage.`;
+      addBottleneck('critical', `Elerium Cap Too Low (${fmt(elerium.max)})`, msg, where, idTag, `Elerium Storage: ${eleriumStorage.count} · Elerium Ships: ${eleriumShip.on}/${eleriumShip.count}`);
+      addStageItem(2, 'critical', dwarfUnlocked ? 'Elerium Storage' : `${planets.dwarf} Mission`, msg, where, idTag, dwarfUnlocked ? '6 MW, 50K Iridium, 250 Neutronium' : '45K Helium-3');
+    } else if (elerium.display && elerium.max < 250) {
+      addBottleneck('warning', `Elerium Cap Low (${fmt(elerium.max)})`, 'Optional Quantum Computing needs 250 Elerium cap; Elerium Reactor needs 180. Add 1–2 Elerium Storage buildings.', ui.dwarf('Elerium Storage'), 'space-elerium_contain', `Elerium Storage: ${eleriumStorage.count}`);
+      addStageItem(2, 'warning', 'Elerium Storage', `Cap ${fmt(elerium.max)} < 250. Add Elerium Storage (+100 cap each) to clear tech & Seeder headroom.`, ui.dwarf('Elerium Storage'), 'space-elerium_contain');
     }
+
+    // Specific Storage Cap Blockers for Space Dock / Prep Ship / Probes
+    const capChecks = [
+      {
+        label: 'Helium-3',
+        res: helium,
+        need: prepCostHe,
+        targetName: 'Prep Ship Fuel',
+        storageName: `${planets.gas} Fuel Depot / Propellant Depot`,
+        where: techLevel(save, 'gas_giant') >= 1 ? ui.gas(`${planets.gas} Fuel Depot`) : ui.homeSpace('Propellant Depot'),
+        idTag: techLevel(save, 'gas_giant') >= 1 ? 'space-gas_storage' : 'space-propellant_depot'
+      },
+      {
+        label: 'Alloy',
+        res: alloy,
+        need: PROBE_BASE_COST.Alloy,
+        targetName: 'Space Probe (first probe)',
+        storageName: spaceport.count > 0 ? 'Garage' : 'Container Port',
+        where: spaceport.count > 0 ? ui.red('Garage') : ui.city('Container Port'),
+        idTag: spaceport.count > 0 ? 'space-garage' : 'city-warehouse'
+      },
+      {
+        label: 'Nano Tube',
+        res: nano,
+        need: SPACE_DOCK_COST.Nano_Tube,
+        targetName: 'Space Dock',
+        storageName: `Garage (${planets.red} / Red Planet)`,
+        where: ui.red('Garage'),
+        idTag: 'space-garage',
+        skip: spaceDock.count >= 1
+      },
+      {
+        label: 'Steel',
+        res: steel,
+        need: SPACE_DOCK_COST.Steel,
+        targetName: 'Space Dock',
+        storageName: spaceport.count > 0 ? 'Garage / Freight Yard' : 'Freight Yard',
+        where: spaceport.count > 0 ? ui.red('Garage') : ui.city('Freight Yard'),
+        idTag: spaceport.count > 0 ? 'space-garage' : 'city-storage_yard',
+        skip: spaceDock.count >= 1
+      },
+      {
+        label: 'Money',
+        res: money,
+        need: SPACE_DOCK_COST.Money,
+        targetName: 'Space Dock',
+        storageName: 'Bank',
+        where: ui.city('Bank'),
+        idTag: 'city-bank',
+        skip: spaceDock.count >= 1
+      }
+    ];
+
+    capChecks.forEach(c => {
+      if (c.skip || !c.res.display || c.res.max <= 0) return;
+      if (c.res.max < c.need) {
+        const deficit = c.need - c.res.max;
+        addStageItem(
+          2,
+          c.label === 'Nano Tube' || c.need >= 250000 ? 'critical' : 'warning',
+          `Raise ${c.label} Storage Cap (+${fmt(deficit)})`,
+          `Need ${fmt(c.need)} cap for ${c.targetName}, currently capped at ${fmt(c.res.max)}. Build ${c.storageName}.`,
+          c.where,
+          c.idTag,
+          `Current ${fmt(c.res.amount)} / ${fmt(c.res.max)} cap`
+        );
+      }
+    });
+
+    // ------------------------------------------------------------------
+    // STAGE 3: Core Bioseed Production Scaling
+    // ------------------------------------------------------------------
+    if (spaceport.count > 0 && livingQuarters.count < 6) {
+      addStageItem(3, 'warning', 'Living Quarters', `Adds Colonists (${Number(colonistJob.workers || 0)} active), which directly multiply Ziggurat bonuses on Iridium, Neutronium, and Elerium.`, ui.red('Living Quarters'), 'space-living_quarters', `${livingQuarters.count} built · 1 Red support`);
+    }
+    if (spaceport.count > 0 && ziggurat.count < 3 && techLevel(save, 'theology') >= 4) {
+      addStageItem(3, 'warning', 'Ziggurat', 'Multiplies ALL space mining (Iridium, Neutronium, Elerium) by Temples × Colonists × 0.4–0.6%.', ui.red('Ziggurat'), 'space-ziggurat', `${ziggurat.count} built · 250 Mythril base`);
+    }
+    if (spaceport.count > 0 && fabrication.count < 4) {
+      addStageItem(3, noCraft ? 'warning' : 'ok', 'Fabrication', 'Under No Manual Crafting, each Fabrication adds +1 Crafter AND +2% crafting bonus per Colonist.', ui.red('Fabrication'), 'space-fabrication', `${fabrication.count} built · 1 Red support`);
+    }
+    if (techLevel(save, 'asteroid') >= 2 && iridiumShip.count < 5) {
+      addBottleneck(iridiumMine.count <= 1 && iridiumShip.count === 0 ? 'critical' : 'warning', `Low Belt Iridium Mining Ships (${iridiumShip.count})`, `Moon Iridium Mine (${iridiumMine.count}) gives 0.035/s base vs 0.055–0.08/s base per Iridium Mining Ship. Essential for Mythril (100 Ir) & Space Probes (12K Ir base).`, ui.belt('Iridium Mining Ship'), 'space-iridium_ship', `Iridium: ${fmt(iridium.amount)}/${fmt(iridium.max)} (${fmtRate(iridium.diff)})`);
+      addStageItem(3, iridiumShip.count === 0 ? 'critical' : 'warning', 'Iridium Mining Ship', `Currently ${iridiumShip.count} built. Faster than Moon mines and helps keep Elerium discovery running.`, ui.belt('Iridium Mining Ship'), 'space-iridium_ship', '1 Belt support · 48K Alloy, 2.8K Ir base');
+    }
+    if (techLevel(save, 'gas_moon') >= 1 && outpost.count < 8) {
+      addStageItem(3, neutronium.diff < 0.25 ? 'warning' : 'ok', 'Mining Outpost', `Currently ${outpost.on}/${outpost.count} active (${fmtRate(neutronium.diff)} Neutronium). Needed for 100 Bioseeder Ship segments (24K N) & Nano Tube factories.`, ui.gasMoon('Mining Outpost'), 'space-outpost', '3 MW + 2 Oil/s · +500 N cap');
+    }
+    if (techLevel(save, 'drone') >= 1 && drone.count < 6) {
+      addStageItem(3, 'ok', 'Mining Drone', 'Each Mining Drone multiplies ALL Outpost Neutronium output by +6% (+12% with Iron Will 3).', ui.gasMoon('Mining Drone'), 'space-drone', '500 N, 25 El, 45K Nano Tube base');
+    }
+    if (techLevel(save, 'mars') >= 1 && garage.count < 8) {
+      addStageItem(3, 'ok', 'Garage', 'Adds +25K Nano Tube, +2.5K Alloy, +125 Neutronium storage base, plus +20 Containers each.', ui.red('Garage'), 'space-garage', `${garage.count} built`);
+    }
+    if (techLevel(save, 'mass') >= 1 && massDriver.count < 10) {
+      addStageItem(3, 'ok', 'Mass Driver', 'Cuts Space fuel costs & Helium-3/Oil upkeep by 5% multiplicatively per Mass Driver.', ui.city('Mass Driver'), 'city-mass_driver', `${massDriver.count} built · 4–5 MW`);
+    }
+
+    // ------------------------------------------------------------------
+    // STAGE 4: Final Assembly & Launch
+    // ------------------------------------------------------------------
+    if (spaceDock.count === 0) {
+      addBottleneck(genesisStage >= 3 ? 'critical' : 'warning', 'Space Dock Not Built Yet', `Requires Space Dock tech (380K Know) plus 1.5M $, 500K Steel, 10K He-3, 250K Nano Tube, 10K Mythril.`, ui.gas('Space Dock'), 'space-star_dock', `Genesis stage ${genesisStage} · Mythril ${fmt(mythril.amount)} · Nano ${fmt(nano.amount)}`);
+      addStageItem(4, genesisStage >= 3 ? 'critical' : 'warning', 'Space Dock', 'Mandatory gateway to Space Probes and Bioseeder Ship segments. Costs 1.5M $, 500K Steel, 10K He-3, 250K Nano Tube, 10K Mythril.', ui.gas('Space Dock'), 'space-star_dock');
+    } else if (seeder.count < SEEDER_SEGMENTS) {
+      const remSeg = SEEDER_SEGMENTS - seeder.count;
+      const needNano = Math.max(0, remSeg * SEEDER_PER_SEGMENT.Nano_Tube - nano.amount);
+      const needNeut = Math.max(0, remSeg * SEEDER_PER_SEGMENT.Neutronium - neutronium.amount);
+      const needEler = Math.max(0, remSeg * SEEDER_PER_SEGMENT.Elerium - elerium.amount);
+      const sev = (needNano > 250000 || needNeut > 5000 || needEler > 200) ? 'critical' : 'warning';
+      addBottleneck(sev, `Bioseeder Ship (${seeder.count}/100 segments)`, `Remaining: ${fmt(needNano)} Nano Tube, ${fmt(needNeut)} Neutronium, ${fmt(needEler)} Elerium, ${fmt(Math.max(0, remSeg * SEEDER_PER_SEGMENT.Steel - steel.amount))} Steel.`, ui.spaceDock('Bioseeder Ship'), 'starDock-seeder', `Space Dock ✓ · Probes ${probes.count}/${TARGET_PROBES}`);
+      addStageItem(4, sev, `Bioseeder Ship (${seeder.count}/100)`, `Build remaining ${remSeg} segments (${fmt(needNano)} Nano Tube, ${fmt(needNeut)} Neutronium, ${fmt(needEler)} Elerium left).`, ui.spaceDock('Bioseeder Ship'), 'starDock-seeder');
+    }
+
+    if (probes.count < TARGET_PROBES) {
+      addStageItem(4, spaceDock.count >= 1 ? 'warning' : 'ok', `Space Probe (${probes.count}/${TARGET_PROBES})`, 'Each probe expands your selectable target planets after Bioseed launch.', ui.spaceDock('Space Probe'), 'starDock-probes', 'Base: 350K $, 75K Alloy, 85K Poly, 12K Ir, 3.5K Mythril');
+    }
+
+    if (spaceDock.count >= 1 && seeder.count >= SEEDER_SEGMENTS) {
+      if (helium.amount < prepCostHe) {
+        addBottleneck('warning', 'Prep Ship Waiting on Helium-3', `Bioseeder Ship is 100/100! Need ${fmt(prepCostHe - helium.amount)} more Helium-3 (cap ≥ ${fmt(prepCostHe)}).`, ui.spaceDock('Prep Ship'), 'starDock-prep_ship', `He-3 ${fmt(helium.amount)} / ${fmt(prepCostHe)}`);
+        addStageItem(4, 'warning', 'Prep Ship', `Fill Helium-3 to ${fmt(prepCostHe)} to fuel the Bioseeder Ship for launch.`, ui.spaceDock('Prep Ship'), 'starDock-prep_ship');
+      } else {
+        addBottleneck('ok', 'Bioseeder Ship Ready to Launch!', `100/100 segments built, ${probes.count} Space Probe(s), and ${fmt(helium.amount)} Helium-3 ready.`, ui.spaceDock('Launch Ship'), 'starDock-launch_ship');
+        addStageItem(4, 'ok', 'Launch Ship (Bioseed!)', 'Everything is ready — open Space Dock to trigger Prep Ship → Launch Ship.', ui.spaceDock('Launch Ship'), 'starDock-launch_ship');
+      }
+    }
+
+    void storageYard;
 
     // Sort bottlenecks: Critical → Warning → OK
     const sevOrder = { critical: 0, warning: 1, ok: 2 };
     bottlenecks.sort((a, b) => sevOrder[a.severity] - sevOrder[b.severity]);
+    stages.forEach(st => st.items.sort((a, b) => sevOrder[a.severity] - sevOrder[b.severity]));
 
-    // --- Top 5 High-Impact Buildings to Build Next ---
-    if (techLevel(save, 'space') >= 4 && spaceport.count === 0) {
-      addRec(100, 'Red Planet Spaceport', 'Unlocks Red Planet support (3 slots) so you can build Living Quarters, Fabrication, Red Garage, and activate Ziggurat bonuses.', 'space-spaceport · 5 MW + 1.25 He-3/s');
-    }
-    if (powerMW < 10) {
-      if (techLevel(save, 'elerium') >= 2 && elerium.max >= 180) {
-        addRec(95, 'Elerium Reactor', 'Huge +25 MW power jump (0.05 El/s) to support Elerium Containment, Outposts, and Factories.', 'space-e_reactor · 1,250 N, 2,500 Mythril');
-      } else {
-        addRec(92, 'Geothermal Plant / Swarm Satellite', `Power margin is only ${fmt(powerMW)} MW. Add +8 MW Geothermal (Hell) or Swarm Satellites to prevent brownouts.`, 'space-geothermal · 0.5 He-3/s');
-      }
-    }
-    if (spaceport.count > 0 && livingQuarters.count < 6) {
-      addRec(88, 'Living Quarters (Red Planet)', `Adds Colonists (${Number(colonistJob.workers || 0)} active), which directly multiply Ziggurat output for Iridium, Neutronium, and Elerium.`, 'space-living_quarters · 1 Red support');
-    }
-    if (spaceport.count > 0 && ziggurat.count < 3 && techLevel(save, 'theology') >= 4) {
-      addRec(86, 'Ziggurat (Red Planet)', 'Global multiplier to ALL space mining (Iridium, Neutronium, Elerium) scaled by Temples × Colonists.', 'space-ziggurat · 250 Mythril base');
-    }
-    if (spaceport.count > 0 && fabrication.count < 4) {
-      addRec(85, 'Fabrication (Red Planet)', 'Under No Manual Crafting, each Fabrication adds +1 craftsman AND +2% crafting bonus per Colonist.', 'space-fabrication · 1 Red support');
-    }
-    if (techLevel(save, 'asteroid') >= 2 && iridiumShip.count < 5) {
-      addRec(84, 'Iridium Mining Ship (Belt)', `Only ${iridiumShip.count} built (0.055–0.08/s base vs 0.035/s Moon mine). Essential for Mythril & Probes.`, 'space-iridium_ship · 1 Belt support');
-    }
-    if (elerium.display && elerium.max < 250) {
-      if (dwarfUnlocked) {
-        addRec(90, 'Elerium Containment (Dwarf)', `Current cap is only ${fmt(elerium.max)}. Each Containment adds +100 Elerium cap (required for Lasers 100, Reactor 180, Seeders 1,000).`, 'space-elerium_contain · 6 MW, 50K Ir, 250 N');
-      } else {
-        addRec(91, 'Dwarf Planet Mission', `Unlocks Elerium Containment (+100 cap each). Current cap (${fmt(elerium.max)}) cannot hold Lasers (100) or Seeders (1,000).`, 'space-dwarf_mission · 45K He-3');
-      }
-    }
-    if (knowledge.max < TARGET_KNOWLEDGE_CAP) {
-      addRec(89, 'Moon Observatory', `Adds +5,000 Knowledge cap each (current ${fmt(knowledge.max)} vs 425K needed for Genesis Ship tech) and +5% to Universities.`, 'space-observatory · 1 Moon support');
-      addRec(75, 'Satellite', `Adds +750 Knowledge cap AND +4% to ALL ${wardenclyffe.count} Wardenclyffes (compounded by Supercollider).`, 'space-satellite · 8K Alloy base');
-    }
-    if (techLevel(save, 'gas_moon') >= 1 && outpost.count < 8) {
-      addRec(80, 'Gas Moon Outpost', `Currently ${outpost.count} built (${fmtRate(neutronium.diff)} Neutronium). Needed for 100 Seeders (24K N) & Nano Tube factories.`, 'space-outpost · 3 MW + 2 Oil/s');
-    }
-    if (techLevel(save, 'drone') >= 1 && drone.count < 6) {
-      addRec(76, 'Mining Drone (Gas Moon)', 'Each Drone multiplies all Outpost Neutronium output by +6% (+12% with Iron Will 3).', 'space-drone · 500 N, 25 El, 45K Nano');
-    }
-    if (techLevel(save, 'mars') >= 1 && garage.count < 8) {
-      addRec(72, 'Red Garage', 'Adds +25,000 Nano Tube, +2,500 Alloy, +125 Neutronium storage base, plus +20 Containers each.', 'space-garage');
-    }
-    if (genesisStage >= 3 && starDock.count === 0) {
-      addRec(96, 'Star Dock (Gas Giant)', 'Mandatory gateway to Probes and Genesis Ship Seeders. Needs 250K Nano Tubes & 10K Mythril.', 'space-star_dock');
-    }
-    if (starDock.count >= 1 && seeder.count < SEEDER_SEGMENTS) {
-      addRec(97, `Genesis Ship Seeder (${seeder.count}/100)`, 'Direct Bioseed progress segment (240 N, 10 El, 12K Nano, 25K Steel, 100K $ each).', 'starDock-seeder');
-    }
-    if (starDock.count >= 1 && probes.count < TARGET_PROBES) {
-      addRec(82, `Space Probe (${probes.count}/${TARGET_PROBES})`, 'Improves target planet choices after Bioseed launch (350K $, 75K Alloy, 85K Poly, 12K Ir, 3.5K Mythril base).', 'starDock-probes');
-    }
-    if (techLevel(save, 'mass') >= 1 && massDriver.count < 10) {
-      addRec(65, 'Mass Driver', 'Cuts Space fuel costs & Helium-3/Oil upkeep by 5% multiplicatively per driver.', 'city-mass_driver · 4–5 MW');
-    }
-
-    recommendations.sort((a, b) => b.score - a.score);
-    const top5 = recommendations.slice(0, 5);
-
-    // --- Vollch Automation Tip Panel (grounded in Evolve-Automation/evolve_automation.user.js) ---
+    // --- Vollch Automation Tip Panel ---
     if (vollchSettings) {
       if (noCraft && !vollchSettings.autoCraftsmen) {
         addVollchTip('critical', 'autoCraftsmen: false', 'Enable autoCraftsmen in Jobs tab', 'autoCraft() exits immediately under no_craft (line 8805), and autoJobs() skips all crafters unless autoCraftsmen is true (line 9277).');
@@ -735,16 +850,16 @@
         addVollchTip('warning', `productionCraftsmen: "${vollchSettings.productionCraftsmen}"`, 'Set Assign Craftsmen to "No Manual Crafting"', 'Ensures Foundry workers are assigned whenever no_craft is active (line 9282).');
       }
       if (vollchSettings['batspace-iridium_ship'] === false) {
-        addVollchTip('critical', 'batspace-iridium_ship: false', 'Re-enable Belt Iridium Ships', 'Disabled Iridium Ships starve Alloy/Mythril/Probes and slow Elerium discovery (main.js:10885).');
+        addVollchTip('critical', 'batspace-iridium_ship: false', 'Re-enable Iridium Mining Ship', 'Disabled Iridium Mining Ships starve Alloy/Mythril/Space Probes and slow Elerium discovery (main.js:10885).');
       }
       if (vollchSettings.production_Stanene === true) {
-        addVollchTip('warning', 'production_Stanene: true', 'Disable Stanene in Production → Factory', 'Stanene is unused for Bioseed and steals factory slots plus Aluminium & Nano Tubes.');
+        addVollchTip('warning', 'production_Stanene: true', 'Disable Stanene in Production → Factory', 'Stanene is unused for Bioseed and steals factory slots plus Aluminium & Nano Tube.');
       }
       if (vollchSettings.researchRequestSpace === false) {
         addVollchTip('warning', 'researchRequestSpace: false', 'Enable Prioritize Space+ Researches', 'Marks Space tech prerequisites as isDemanded() in factories, crafters, and trade routes (line 13292).');
       }
       if (vollchSettings.productionFactoryWeighting === 'none') {
-        addVollchTip('warning', 'productionFactoryWeighting: "none"', 'Switch Factory Weightings to "demanded"', 'Prevents Polymer from hogging slots when Alloy or Nano Tubes are actively blocking buildings.');
+        addVollchTip('warning', 'productionFactoryWeighting: "none"', 'Switch Factory Weightings to "demanded"', 'Prevents Polymer from hogging slots when Alloy or Nano Tube is actively blocking buildings.');
       }
       if (Number(vollchSettings.foundry_p_Mythril || 0) === 0 && noCraft) {
         addVollchTip('warning', 'foundry_p_Mythril: 0', 'Set Mythril Min Materials to 0.2', 'Stops Mythril crafters from draining Iridium & Alloy down to 0.');
@@ -753,89 +868,38 @@
         addVollchTip('warning', `tradeRouteMinimumMoneyPercentage: ${vollchSettings.tradeRouteMinimumMoneyPercentage}`, 'Lower Trade Route Min Cash % to 10', 'No Free Trade only disables manual buy/sell — Trade Routes stay active (line 11121) and can import Iridium/Alloy.');
       }
       if (Number(vollchSettings['bld_m_starDock-probes'] ?? -1) === -1) {
-        addVollchTip('warning', 'bld_m_starDock-probes: -1', 'Cap Probes at 3 (prestigeBioseedProbes)', 'Prevents spending extra Alloy/Iridium/Mythril on probes after hitting your Bioseed launch target.');
+        addVollchTip('warning', 'bld_m_starDock-probes: -1', 'Cap Space Probes at 3 (prestigeBioseedProbes)', 'Prevents spending extra Alloy/Iridium/Mythril on probes after hitting your Bioseed target.');
       }
       if (Number(vollchSettings['bld_p_space-elerium_contain'] || 0) > 150) {
-        addVollchTip('warning', `bld_p_space-elerium_contain: ${vollchSettings['bld_p_space-elerium_contain']}`, 'Promote Space power priority (bld_p_*)', 'Lower bld_p_ numbers get powered FIRST in autoPower() (line 6093). Keep Elerium Containment, Outpost, Space Station, and Gas Mining above fillers.');
+        addVollchTip('warning', `bld_p_space-elerium_contain: ${vollchSettings['bld_p_space-elerium_contain']}`, 'Promote Space power priority (bld_p_*)', 'Lower bld_p_ numbers get powered FIRST in autoPower() (line 6093). Keep Elerium Storage, Mining Outpost, Space Station, and Helium-3 Collector above fillers.');
       }
     } else {
-      // Save-only heuristic Vollch tips
       if (noCraft && (totalCraftersAssigned === 0 || singleDumpCraft)) {
-        addVollchTip(
-          'critical',
-          'autoCraftsmen / autoJobs()',
-          'Check autoCraftsmen & Vollch Crafter Bug',
-          'Enable autoCraftsmen + productionCraftsmen: "nocraft" + foundry_p_Mythril: 0.2. Note: stock Vollch autoJobs() also has a hard-coded single-resource dump (line 9362) and checks output rateOfChange instead of input reqResource.rateOfChange (line 9315).'
-        );
+        addVollchTip('critical', 'autoCraftsmen / autoJobs()', 'Check autoCraftsmen & Vollch Crafter Bug', 'Enable autoCraftsmen + productionCraftsmen: "nocraft" + foundry_p_Mythril: 0.2. Note: stock Vollch autoJobs() also has a hard-coded single-resource dump (line 9362) and checks output rateOfChange instead of input reqResource.rateOfChange (line 9315).');
       }
       if (facStanene > 0 || (nanoUnlocked && facNano === 0) || (alloy.amount < 500 && facPolymer > facAlloy)) {
-        addVollchTip(
-          'warning',
-          'production_w_Nano_Tube / production_Stanene',
-          'Rebalance Factory Weights & Disable Stanene',
-          'Disable production_Stanene, set productionFactoryWeighting: "demanded", production_p_Nano_Tube: 5 / Alloy: 4 / Polymer: 3, and note stock autoFactory() hard-stops Nano Tubes when Neutronium < 250 (line 10319-10325).'
-        );
+        addVollchTip('warning', 'production_w_Nano_Tube / production_Stanene', 'Rebalance Factory Weights & Disable Stanene', 'Disable production_Stanene, set productionFactoryWeighting: "demanded", production_p_Nano_Tube: 5 / Alloy: 4 / Polymer: 3, and note stock autoFactory() hard-stops Nano Tube when Neutronium < 250 (line 10319-10325).');
       }
       if (noTrade) {
-        addVollchTip(
-          'ok',
-          'tradeRouteMinimumMoneyPercentage',
-          'Keep Trade Routes Active Under No Free Trade',
-          'no_trade only disables instant Buy/Sell — Vollch still adjusts Trade Routes (line 11121). Set res_trade_p_Iridium: 10, Alloy: 9, and lower tradeRouteMinimumMoneyPercentage to 10.'
-        );
+        addVollchTip('ok', 'tradeRouteMinimumMoneyPercentage', 'Keep Trade Routes Active Under No Free Trade', 'no_trade only disables instant Buy/Sell — Vollch still adjusts Trade Routes (line 11121). Set res_trade_p_Iridium: 10, Alloy: 9, and lower tradeRouteMinimumMoneyPercentage to 10.');
       }
-      addVollchTip(
-        'ok',
-        'bld_w_space-star_dock / bld_w_starDock-seeder',
-        'Boost Bioseed Build Weights (bld_w_*)',
-        'bld_p_* only controls power-on order (line 6093); build order uses bld_w_*. Raise space-star_dock / starDock-seeder to 300, outpost / elerium_contain / ziggurat to 250, and living_quarters / drone / garage to 200. Also set buildingWeightingMissingSupport carefully (default 0 blocks support-starved builds).'
-      );
+      addVollchTip('ok', 'bld_w_space-star_dock / bld_w_starDock-seeder', 'Boost Bioseed Build Weights (bld_w_*)', 'bld_p_* only controls power-on order (line 6093); build order uses bld_w_*. Raise space-star_dock / starDock-seeder to 300, space-outpost / space-elerium_contain / space-ziggurat to 250, and space-living_quarters / space-drone / space-garage to 200.');
     }
 
-    // Progress bars
     const progressBars = [
-      {
-        label: 'Knowledge Cap → 425K (Genesis Ship Tech)',
-        current: knowledge.max,
-        target: TARGET_KNOWLEDGE_CAP,
-        meta: `${fmt(knowledge.max)} / 425K (${Math.min(100, Math.round(knowledge.max / TARGET_KNOWLEDGE_CAP * 100))}%)`
-      },
-      {
-        label: 'Nano Tubes → 250K (Star Dock)',
-        current: starDock.count >= 1 ? 250000 : nano.amount,
-        target: 250000,
-        meta: starDock.count >= 1 ? 'Star Dock already built (250K spent)' : `${fmt(nano.amount)} / 250K`
-      },
-      {
-        label: 'Total Bioseed Nano Tubes → 1.45M',
-        current: (starDock.count >= 1 ? 250000 : 0) + (seeder.count * 12000) + nano.amount,
-        target: TOTAL_BIOSEED_NANO,
-        meta: `${fmt((starDock.count >= 1 ? 250000 : 0) + (seeder.count * 12000) + nano.amount)} / 1.45M`
-      },
-      {
-        label: 'Space Dock Built',
-        current: starDock.count >= 1 ? 1 : 0,
-        target: 1,
-        meta: starDock.count >= 1 ? 'Built (1/1)' : `Not built (genesis stage ${genesisStage})`
-      },
-      {
-        label: `Space Probes → ${TARGET_PROBES}`,
-        current: probes.count,
-        target: TARGET_PROBES,
-        meta: `${probes.count} / ${TARGET_PROBES}`
-      },
-      {
-        label: 'Genesis Ship Seeders → 100',
-        current: seeder.count,
-        target: SEEDER_SEGMENTS,
-        meta: `${seeder.count} / 100 segments`
-      }
+      { label: 'Knowledge Cap → 425K (Genesis Ship Research)', current: knowledge.max, target: TARGET_KNOWLEDGE_CAP, meta: `${fmt(knowledge.max)} / 425K (${Math.min(100, Math.round(knowledge.max / TARGET_KNOWLEDGE_CAP * 100))}%)` },
+      { label: 'Nano Tube → 250K (Space Dock)', current: spaceDock.count >= 1 ? 250000 : nano.amount, target: 250000, meta: spaceDock.count >= 1 ? 'Space Dock already built (250K spent)' : `${fmt(nano.amount)} / 250K` },
+      { label: 'Total Bioseed Nano Tube → 1.45M', current: (spaceDock.count >= 1 ? 250000 : 0) + (seeder.count * 12000) + nano.amount, target: TOTAL_BIOSEED_NANO, meta: `${fmt((spaceDock.count >= 1 ? 250000 : 0) + (seeder.count * 12000) + nano.amount)} / 1.45M` },
+      { label: `Space Dock Built (${planets.gas})`, current: spaceDock.count >= 1 ? 1 : 0, target: 1, meta: spaceDock.count >= 1 ? 'Built (1/1)' : `Not built (genesis stage ${genesisStage})` },
+      { label: `Space Probes → ${TARGET_PROBES}`, current: probes.count, target: TARGET_PROBES, meta: `${probes.count} / ${TARGET_PROBES}` },
+      { label: 'Bioseeder Ship Segments → 100', current: seeder.count, target: SEEDER_SEGMENTS, meta: `${seeder.count} / 100 segments` }
     ];
 
     return {
       summary: {
         species: titleCase(speciesId),
         genus: titleCase(genus),
+        planets,
         universe: titleCase(universe),
         challenges: activeChallenges.map(c => CHALLENGE_LABELS[c]),
         plasmids,
@@ -847,17 +911,40 @@
         version
       },
       progressBars,
-      bottlenecks,
       immediateFixes,
-      top5,
+      stages,
+      bottlenecks,
       vollchTips,
       resources: RESOURCE_META.map(meta => ({ ...meta, ...resInfo(save, meta.id) })),
       missingTechs,
       remainingTechKnowledge,
-      activeCrafts,
-      factory: { total: facTotal, on: facOn, Alloy: facAlloy, Polymer: facPolymer, Nano: facNano, Stanene: facStanene },
       powerMW
     };
+  }
+
+  // --- Shared UI Helpers ---
+  function renderBreadcrumb(where) {
+    if (!where) return '';
+    return `<div class="et-breadcrumb"><span class="et-breadcrumb-label">Where:</span><span>${escapeHtml(where)}</span></div>`;
+  }
+
+  function renderIdTag(idTag) {
+    if (!idTag) return '';
+    return `<span class="et-id-tag" title="Internal ID / Vollch key">${escapeHtml(idTag)}</span>`;
+  }
+
+  function renderItemCard(item) {
+    return `
+      <li class="et-list-item sev-${item.severity}">
+        <div class="et-item-top">
+          <span class="et-item-title">${escapeHtml(item.title)} ${renderIdTag(item.idTag)}</span>
+          <span class="et-sev-badge ${item.severity}">${escapeHtml(item.severity)}</span>
+        </div>
+        ${renderBreadcrumb(item.where)}
+        <div class="et-item-desc">${escapeHtml(item.desc)}</div>
+        ${item.meta ? `<div class="et-item-meta">${escapeHtml(item.meta)}</div>` : ''}
+      </li>
+    `;
   }
 
   // --- Rendering ---
@@ -866,7 +953,6 @@
     if (!resWrap) return;
     resWrap.classList.add('active');
 
-    // Summary Header
     const s = result.summary;
     const challengeChips = s.challenges.length
       ? s.challenges.map(c => `<span class="et-chip is-warning">${escapeHtml(c)}</span>`).join('')
@@ -899,9 +985,16 @@
         <span class="et-chip is-primary">${escapeHtml(s.challenges.length)}★ Challenge Genes:</span>
         ${challengeChips}
       </div>
+      <div class="et-chip-row" style="margin-top: 8px;">
+        <span class="et-chip">Home: ${escapeHtml(s.planets.home)}</span>
+        <span class="et-chip">Red Planet: ${escapeHtml(s.planets.red)}</span>
+        <span class="et-chip">Hell Planet: ${escapeHtml(s.planets.hell)}</span>
+        <span class="et-chip">Gas Giant: ${escapeHtml(s.planets.gas)}</span>
+        <span class="et-chip">Gas Moon: ${escapeHtml(s.planets.gas_moon)}</span>
+        <span class="et-chip">Dwarf Planet: ${escapeHtml(s.planets.dwarf)}</span>
+      </div>
     `;
 
-    // Progress Bars
     document.getElementById('etProgress').innerHTML = result.progressBars.map(bar => {
       const pct = Math.max(0, Math.min(100, (bar.current / Math.max(1, bar.target)) * 100));
       const fillClass = pct >= 100 ? 'is-done' : (pct < 25 ? 'is-warn' : '');
@@ -918,45 +1011,32 @@
       `;
     }).join('');
 
-    // Immediate Fixes
     document.getElementById('etFixes').innerHTML = result.immediateFixes.length
-      ? result.immediateFixes.map(fix => `
-          <li class="et-list-item sev-${fix.severity}">
-            <div class="et-item-top">
-              <span class="et-item-title">${escapeHtml(fix.title)}</span>
-              <span class="et-sev-badge ${fix.severity}">${escapeHtml(fix.severity)}</span>
-            </div>
-            <div class="et-item-desc">${escapeHtml(fix.desc)}</div>
-          </li>
-        `).join('')
-      : '<li class="et-list-item sev-ok"><div class="et-item-title">No urgent 0/s stalls detected</div><div class="et-item-desc">Crafters, factories, and core Space mining look active.</div></li>';
+      ? result.immediateFixes.map(renderItemCard).join('')
+      : '<li class="et-list-item sev-ok"><div class="et-item-title">No urgent 0/s stalls detected</div><div class="et-item-desc">Crafters, factories, Belt support, and fuel balances look healthy.</div></li>';
 
-    // Top 5 High-Impact Buildings
-    document.getElementById('etTop5').innerHTML = result.top5.length
-      ? result.top5.map((rec, i) => `
-          <li class="et-list-item">
-            <div class="et-item-top">
-              <span class="et-item-title"><span class="et-rank-badge">${i + 1}</span>${escapeHtml(rec.title)}</span>
+    document.getElementById('etRoadmap').innerHTML = result.stages.map(stage => `
+      <div class="et-stage is-stage-${stage.id}">
+        <div class="et-stage-header">
+          <div>
+            <div class="et-stage-title">
+              <span class="et-stage-num">Stage ${stage.id}</span>
+              <span>${escapeHtml(stage.title.replace(/^Stage \d+:\s*/, ''))}</span>
             </div>
-            <div class="et-item-desc">${escapeHtml(rec.desc)}</div>
-            ${rec.meta ? `<div class="et-item-meta">${escapeHtml(rec.meta)}</div>` : ''}
-          </li>
-        `).join('')
-      : '<li class="et-list-item sev-ok"><div class="et-item-title">All major Bioseed structures complete!</div><div class="et-item-desc">Check the Star Dock to prep and launch the Genesis Ship.</div></li>';
-
-    // Bottlenecks Table/List
-    document.getElementById('etBottlenecks').innerHTML = result.bottlenecks.map(b => `
-      <li class="et-list-item sev-${b.severity}">
-        <div class="et-item-top">
-          <span class="et-item-title">${escapeHtml(b.title)}</span>
-          <span class="et-sev-badge ${b.severity}">${escapeHtml(b.severity)}</span>
+            <div class="et-stage-sub">${escapeHtml(stage.sub)}</div>
+          </div>
+          <span class="et-stage-count">${stage.items.length} action${stage.items.length === 1 ? '' : 's'}</span>
         </div>
-        <div class="et-item-desc">${escapeHtml(b.desc)}</div>
-        ${b.meta ? `<div class="et-item-meta">${escapeHtml(b.meta)}</div>` : ''}
-      </li>
+        <ul class="et-list">
+          ${stage.items.length
+            ? stage.items.map(renderItemCard).join('')
+            : '<li class="et-list-item sev-ok"><div class="et-item-title">Stage clear!</div><div class="et-item-desc">No pending actions in this stage for your current save.</div></li>'}
+        </ul>
+      </div>
     `).join('');
 
-    // Resource Readiness Table
+    document.getElementById('etBottlenecks').innerHTML = result.bottlenecks.map(renderItemCard).join('');
+
     document.getElementById('etResourcesBody').innerHTML = result.resources.map(r => {
       const rateCls = r.diff < 0 ? 'et-res-negative' : (r.diff > 0 ? 'et-res-positive' : 'et-res-muted');
       const statusText = !r.display ? 'Locked' : (r.max > 0 && r.max < r.goal ? 'Cap < Goal' : (r.amount >= r.goal ? 'Ready' : 'Building'));
@@ -974,7 +1054,6 @@
       `;
     }).join('');
 
-    // Vollch Tip Panel
     document.getElementById('etVollchTips').innerHTML = result.vollchTips.map(t => `
       <li class="et-list-item sev-${t.severity}">
         <div class="et-item-top">
@@ -985,17 +1064,18 @@
       </li>
     `).join('');
 
-    // Remaining Techs Summary
     const techEl = document.getElementById('etTechs');
     if (result.missingTechs.length === 0) {
-      techEl.innerHTML = '<div class="et-muted-box et-res-positive">All core Bioseed techs are researched!</div>';
+      techEl.innerHTML = '<div class="et-muted-box et-res-positive">All core Bioseed researches are complete!</div>';
     } else {
       techEl.innerHTML = `
         <div class="table-responsive" style="margin-top: 8px;">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Tech</th>
+                <th>Research Name</th>
+                <th>Where to Find It</th>
+                <th>Prerequisite(s)</th>
                 <th>Knowledge Cost</th>
                 <th>Extra Cost</th>
               </tr>
@@ -1003,15 +1083,17 @@
             <tbody>
               ${result.missingTechs.map(t => `
                 <tr>
-                  <td><strong>${escapeHtml(t.label)}</strong> <span class="et-code-pill">${escapeHtml(t.id)}</span></td>
+                  <td><strong>${escapeHtml(t.label)}</strong> ${renderIdTag(t.id)}</td>
+                  <td><span class="et-breadcrumb">Research → ${escapeHtml(t.label)}</span></td>
+                  <td style="color: var(--text-muted); font-size: 0.78rem;">${escapeHtml(t.prereq || '—')}</td>
                   <td class="${result.resources[0].max < t.knowledge ? 'et-res-negative' : 'et-res-positive'}">${fmt(t.knowledge)}</td>
-                  <td style="color: var(--text-muted);">${escapeHtml(t.extra || '—')}</td>
+                  <td style="color: var(--text-muted); font-size: 0.78rem;">${escapeHtml(t.extra || '—')}</td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
         </div>
-        <div class="et-item-meta" style="margin-top: 8px;">Total remaining Knowledge across mandatory/core Bioseed techs: ${fmt(result.remainingTechKnowledge)}</div>
+        <div class="et-item-meta" style="margin-top: 8px;">Total remaining Knowledge across core Bioseed researches: ${fmt(result.remainingTechKnowledge)}</div>
       `;
     }
   }
@@ -1071,9 +1153,7 @@
         }
         state.vollchSettings = parsed;
         if (label) label.textContent = `Loaded ${file.name} (${Object.keys(parsed).length} keys)`;
-        if (state.save) {
-          renderAnalysis(analyzeSave(state.save, state.vollchSettings));
-        }
+        if (state.save) renderAnalysis(analyzeSave(state.save, state.vollchSettings));
       } catch (err) {
         state.vollchSettings = null;
         if (label) label.textContent = `Error: ${err.message}`;
@@ -1101,7 +1181,7 @@
         <div class="card-header" style="margin-bottom: 0;">
           <div>
             <h2>Evolve Tools — Bioseed Bottleneck Analyzer</h2>
-            <p class="desc" style="margin-bottom: 0;">Upload or paste an exported <em>Evolve</em> save string to inspect exact Bioseed costs, crafter/factory bottlenecks, and Vollch tweaks. 100% client-side.</p>
+            <p class="desc" style="margin-bottom: 0;">Upload or paste an exported <em>Evolve</em> save string to inspect exact Bioseed costs, UI breadcrumbs, and a 4-stage execution roadmap. 100% client-side.</p>
           </div>
           <div class="et-header-actions">
             <button type="button" class="btn-secondary" onclick="EvolveToolsApp.clear()">Clear</button>
@@ -1151,15 +1231,14 @@
             <div id="etProgress" class="et-progress-list"></div>
           </div>
 
-          <div class="et-two-col">
-            <div class="et-panel">
-              <div class="section-title">Immediate Fixes</div>
-              <ul id="etFixes" class="et-list"></ul>
-            </div>
-            <div class="et-panel">
-              <div class="section-title">Top 5 High-Impact Buildings Next</div>
-              <ul id="etTop5" class="et-list"></ul>
-            </div>
+          <div class="et-panel">
+            <div class="section-title">Immediate Fixes (Do These Right Now)</div>
+            <ul id="etFixes" class="et-list"></ul>
+          </div>
+
+          <div class="et-panel">
+            <div class="section-title">Step-by-Step Bioseed Roadmap</div>
+            <div id="etRoadmap" class="et-roadmap"></div>
           </div>
 
           <div class="et-panel">
@@ -1188,7 +1267,7 @@
           </div>
 
           <div class="et-panel">
-            <div class="section-title">Remaining Core Bioseed Techs</div>
+            <div class="section-title">Remaining Core Bioseed Researches</div>
             <div id="etTechs"></div>
           </div>
 
@@ -1200,7 +1279,6 @@
       </div>
     `;
 
-    // Wire events
     const dropzone = document.getElementById('etDropzone');
     const saveFileInput = document.getElementById('etSaveFile');
     const vollchFileInput = document.getElementById('etVollchFile');
