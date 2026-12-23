@@ -1,0 +1,420 @@
+/* ==========================================================================
+   Evolve Tools — Bioseed Bottleneck Analyzer & Roadmap
+   Scoped strictly to #tool-evolve and .et-* to match MyHub's dark theme
+   without affecting any existing tab or component.
+   ========================================================================== */
+
+#tool-evolve .et-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#tool-evolve .et-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* --- Input / Dropzone --- */
+#tool-evolve .et-input-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 14px;
+}
+
+#tool-evolve .et-dropzone {
+  background: var(--card-inner);
+  border: 2px dashed var(--border-color);
+  border-radius: 10px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  min-height: 148px;
+}
+
+#tool-evolve .et-dropzone:hover,
+#tool-evolve .et-dropzone.drag-over {
+  border-color: var(--primary);
+  background: rgba(56, 189, 248, 0.06);
+}
+
+#tool-evolve .et-dropzone-icon {
+  color: var(--primary);
+  opacity: 0.9;
+}
+
+#tool-evolve .et-dropzone strong {
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+#tool-evolve .et-dropzone span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+#tool-evolve .et-textarea-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#tool-evolve .et-textarea {
+  width: 100%;
+  min-height: 148px;
+  resize: vertical;
+  background: var(--card-inner);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+#tool-evolve .et-textarea:focus {
+  border-color: var(--primary);
+}
+
+#tool-evolve .et-actions-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#tool-evolve .et-actions-row .action-btn {
+  width: auto;
+  flex: 1;
+  min-width: 180px;
+}
+
+#tool-evolve .et-privacy-note {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* --- Optional Vollch settings upload strip --- */
+#tool-evolve .et-vollch-upload {
+  background: var(--card-inner);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+#tool-evolve .et-vollch-upload strong {
+  color: var(--text-main);
+}
+
+/* --- Run Summary Header --- */
+#tool-evolve .et-results {
+  display: none;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#tool-evolve .et-results.active {
+  display: flex;
+}
+
+#tool-evolve .et-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+#tool-evolve .et-stat {
+  background: var(--card-inner);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#tool-evolve .et-stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+#tool-evolve .et-stat-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+#tool-evolve .et-stat-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+#tool-evolve .et-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+#tool-evolve .et-chip {
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--card-inner);
+  color: var(--text-muted);
+}
+
+#tool-evolve .et-chip.is-primary {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--primary);
+}
+
+#tool-evolve .et-chip.is-warning {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--warning);
+}
+
+#tool-evolve .et-chip.is-danger {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--danger);
+}
+
+#tool-evolve .et-chip.is-success {
+  border-color: rgba(34, 197, 94, 0.5);
+  background: rgba(34, 197, 94, 0.14);
+  color: var(--success);
+}
+
+/* --- Progress Bars --- */
+#tool-evolve .et-panel {
+  background: var(--card-inner);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+#tool-evolve .et-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#tool-evolve .et-progress-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#tool-evolve .et-progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+
+#tool-evolve .et-progress-head strong {
+  color: var(--text-main);
+}
+
+#tool-evolve .et-progress-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#tool-evolve .et-progress-track {
+  width: 100%;
+  height: 9px;
+  background: #1a2438;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(51, 65, 85, 0.6);
+}
+
+#tool-evolve .et-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  transition: width 0.3s ease;
+}
+
+#tool-evolve .et-progress-fill.is-done {
+  background: linear-gradient(90deg, #16a34a, #22c55e);
+}
+
+#tool-evolve .et-progress-fill.is-warn {
+  background: linear-gradient(90deg, #d97706, #f59e0b);
+}
+
+/* --- Two-Column Action Grid --- */
+#tool-evolve .et-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+#tool-evolve .et-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#tool-evolve .et-list-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.84rem;
+  line-height: 1.42;
+}
+
+#tool-evolve .et-list-item.sev-critical {
+  border-left: 3px solid var(--danger);
+}
+
+#tool-evolve .et-list-item.sev-warning {
+  border-left: 3px solid var(--warning);
+}
+
+#tool-evolve .et-list-item.sev-ok {
+  border-left: 3px solid var(--success);
+}
+
+#tool-evolve .et-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#tool-evolve .et-item-title {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+#tool-evolve .et-item-desc {
+  color: var(--text-muted);
+  font-size: 0.81rem;
+}
+
+#tool-evolve .et-item-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+#tool-evolve .et-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+
+#tool-evolve .et-sev-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+#tool-evolve .et-sev-badge.critical {
+  background: rgba(239, 68, 68, 0.18);
+  color: var(--danger);
+}
+
+#tool-evolve .et-sev-badge.warning {
+  background: rgba(245, 158, 11, 0.18);
+  color: var(--warning);
+}
+
+#tool-evolve .et-sev-badge.ok {
+  background: rgba(34, 197, 94, 0.18);
+  color: var(--success);
+}
+
+/* --- Vollch Tip Cards --- */
+#tool-evolve .et-code-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--primary);
+}
+
+#tool-evolve .et-res-positive {
+  color: var(--success);
+}
+
+#tool-evolve .et-res-negative {
+  color: var(--danger);
+}
+
+#tool-evolve .et-res-warn {
+  color: var(--warning);
+}
+
+#tool-evolve .et-res-muted {
+  color: var(--text-muted);
+}
+
+#tool-evolve .et-muted-box {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  padding: 10px 0;
+}
+
+/* --- Mobile Responsiveness --- */
+@media (max-width: 820px) {
+  #tool-evolve .et-input-grid,
+  #tool-evolve .et-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  #tool-evolve .et-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
