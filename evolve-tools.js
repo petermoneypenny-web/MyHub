@@ -202,8 +202,330 @@
   let state = {
     initialized: false,
     save: null,
+    prevSave: null,
     vollchSettings: null
   };
+
+  // =========================================================================
+  // Recursive Bottleneck Resolver (grounded in Evolve/src/ cost & cap rules)
+  // =========================================================================
+  const MAX_RECURSION_DEPTH = 5;
+
+  function creepAdjust(mult, save, sector) {
+    let m = mult;
+    if (save.race?.universe === 'micro') m -= 0.01;
+    const creep = Number(save.genes?.creep || 0);
+    if (creep > 0) m -= save.race?.no_crispr ? creep * 0.002 : creep * 0.01;
+    if (save.race?.small) m -= 0.01;
+    if (save.race?.compact) m -= 0.01;
+    return Math.max(sector === 'space' ? 1.005 : 1.005, m);
+  }
+
+  function expCost(base, mult, count, save, sector, subtract) {
+    return Math.max(0, Math.round((creepAdjust(mult, save, sector) ** count) * base) - (subtract || 0));
+  }
+
+  function buildResolverCatalog(ui) {
+    const cnt = (s, sec, k) => Number(s[sec]?.[k]?.count || 0);
+    const on = (s, sec, k) => {
+      const o = s[sec]?.[k];
+      return o ? Number(o.on != null ? o.on : o.count || 0) : 0;
+    };
+    const tl = (s, k) => Number(s.tech?.[k] || 0);
+
+    return {
+      'city:library': {
+        id: 'city:library', section: 'city', key: 'library', name: 'Library', where: ui.city('Library'),
+        raises: ['Knowledge'], reqs: { science: 2 }, powerCost: 0, notTraits: ['cataclysm', 'lone_survivor'],
+        capGain: s => Math.round((tl(s, 'science') >= 8 ? 175 : 125) * (tl(s, 'science') >= 5 ? 1 + Number(s.civic?.scientist?.workers || 0) * 0.12 : 1) * (tl(s, 'anthropology') >= 2 ? 1 + cnt(s, 'city', 'temple') * 0.05 : 1)),
+        cost: s => { const c = cnt(s, 'city', 'library'); return { Money: expCost(45, 1.2, c, s, 'city'), Furs: expCost(22, 1.2, c, s, 'city'), Plywood: expCost(20, 1.2, c, s, 'city'), Brick: expCost(15, 1.2, c, s, 'city') }; }
+      },
+      'city:university': {
+        id: 'city:university', section: 'city', key: 'university', name: 'University', where: ui.city('University'),
+        raises: ['Knowledge'], reqs: { science: 1 }, powerCost: 0, notTraits: ['cataclysm', 'lone_survivor'],
+        capGain: s => {
+          let g = (tl(s, 'science') >= 8 ? 700 : 500) * (1 + (tl(s, 'science') >= 4 ? cnt(s, 'city', 'library') * 0.02 : 0) + on(s, 'space', 'observatory') * 0.05);
+          const sc = tl(s, 'supercollider');
+          if (sc > 0) g *= 1 + sc / (tl(s, 'particles') >= 3 ? 12.5 : 25);
+          return Math.round(g);
+        },
+        cost: s => { const c = cnt(s, 'city', 'university'); return { Money: expCost(900, 1.5, c, s, 'city', 500), Lumber: expCost(500, 1.36, c, s, 'city', 200), Stone: expCost(750, 1.36, c, s, 'city', 350) }; }
+      },
+      'city:wardenclyffe': {
+        id: 'city:wardenclyffe', section: 'city', key: 'wardenclyffe', name: 'Wardenclyffe', where: ui.city('Wardenclyffe'),
+        raises: ['Knowledge'], reqs: { high_tech: 1 }, powerCost: 2, notTraits: ['cataclysm', 'lone_survivor'],
+        capGain: s => {
+          let g = 1000 + (s.city?.powered ? (tl(s, 'science') >= 7 ? 1500 : 1000) : 0);
+          const sc = tl(s, 'supercollider');
+          if (sc > 0) g *= 1 + sc / (tl(s, 'particles') >= 3 ? 12.5 : 25);
+          return Math.round(g * (1 + cnt(s, 'space', 'satellite') * 0.04));
+        },
+        cost: s => { const c = cnt(s, 'city', 'wardenclyffe'); return { Money: expCost(5000, 1.22, c, s, 'city'), Knowledge: expCost(1000, 1.22, c, s, 'city'), Copper: expCost(500, 1.22, c, s, 'city'), Cement: expCost(350, 1.22, c, s, 'city'), Sheet_Metal: expCost(125, 1.2, c, s, 'city') }; }
+      },
+      'city:biolab': {
+        id: 'city:biolab', section: 'city', key: 'biolab', name: 'Bioscience Lab', where: ui.city('Bioscience Lab'),
+        raises: ['Knowledge'], reqs: { genetics: 1 }, powerCost: 2, notTraits: ['cataclysm', 'lone_survivor'],
+        capGain: () => 3000,
+        cost: s => { const c = cnt(s, 'city', 'biolab'); return { Money: expCost(25000, 1.3, c, s, 'city'), Knowledge: expCost(5000, 1.3, c, s, 'city'), Copper: expCost(1250, 1.3, c, s, 'city'), Alloy: expCost(350, 1.3, c, s, 'city') }; }
+      },
+      'city:shed': {
+        id: 'city:shed', section: 'city', key: 'shed', name: 'Shed / Warehouse', where: ui.city('Shed / Warehouse'),
+        raises: ['Lumber', 'Stone', 'Copper', 'Iron', 'Aluminium', 'Cement', 'Coal', 'Steel', 'Titanium'], reqs: { storage: 1 }, powerCost: 0, notTraits: ['cataclysm', 'lone_survivor'],
+        capGain: (s, r) => ({ Lumber: 300, Stone: 300, Copper: 90, Iron: 125, Aluminium: 90, Cement: 100, Coal: 75, Steel: tl(s, 'storage') >= 3 ? 40 : 0, Titanium: tl(s, 'storage') >= 4 ? 20 : 0 }[r] || 0),
+        cost: s => {
+          const c = cnt(s, 'city', 'shed'); const st = tl(s, 'storage');
+          const o = { Money: expCost(75, 1.22, c, s, 'city') };
+          if (st < 4) o.Lumber = expCost(55, 1.32, c, s, 'city');
+          if (st < 3) o.Stone = expCost(45, 1.32, c, s, 'city');
+          if (st >= 4) o.Iron = expCost(22, 1.32, c, s, 'city');
+          if (st >= 3) o.Cement = expCost(18, 1.32, c, s, 'city');
+          return o;
+        }
+      },
+      'city:warehouse': {
+        id: 'city:warehouse', section: 'city', key: 'warehouse', name: 'Container Port', where: ui.city('Container Port'),
+        raises: ['Containers', 'Alloy', 'Polymer', 'Iridium', 'Steel', 'Titanium'], reqs: { steel_container: 1 }, powerCost: 0, notTraits: ['cataclysm', 'lone_survivor'],
+        capGain: () => 20,
+        cost: s => { const c = cnt(s, 'city', 'warehouse'); return { Money: expCost(400, 1.26, c, s, 'city'), Cement: expCost(75, 1.26, c, s, 'city'), Sheet_Metal: expCost(25, 1.25, c, s, 'city') }; }
+      },
+      'city:bank': {
+        id: 'city:bank', section: 'city', key: 'bank', name: 'Bank', where: ui.city('Bank'),
+        raises: ['Money'], reqs: { banking: 1 }, powerCost: 0, notTraits: ['cataclysm', 'lone_survivor'],
+        capGain: s => (tl(s, 'banking') >= 8 ? 100000 : tl(s, 'banking') >= 4 ? 25000 : 1800),
+        cost: s => { const c = cnt(s, 'city', 'bank'); return { Money: expCost(250, 1.35, c, s, 'city'), Lumber: expCost(75, 1.32, c, s, 'city'), Stone: expCost(100, 1.35, c, s, 'city') }; }
+      },
+      'city:oil_depot': {
+        id: 'city:oil_depot', section: 'city', key: 'oil_depot', name: 'Fuel Depot', where: ui.city('Fuel Depot'),
+        raises: ['Oil', 'Helium_3', 'Uranium'], reqs: { oil: 2 }, powerCost: 0, notTraits: ['cataclysm', 'lone_survivor'],
+        capGain: (_s, r) => (r === 'Oil' ? 1000 : r === 'Helium_3' ? 400 : 250),
+        cost: s => { const c = cnt(s, 'city', 'oil_depot'); return { Money: expCost(2500, 1.46, c, s, 'city'), Cement: expCost(3750, 1.46, c, s, 'city'), Sheet_Metal: expCost(100, 1.45, c, s, 'city') }; }
+      },
+      'space:satellite': {
+        id: 'space:satellite', section: 'space', key: 'satellite', name: 'Satellite', where: ui.homeSpace('Satellite'),
+        raises: ['Knowledge'], reqs: { space: 2 }, powerCost: 0,
+        capGain: s => 750 + Math.round(cnt(s, 'city', 'wardenclyffe') * 100),
+        cost: s => { const c = cnt(s, 'space', 'satellite'); return { Money: expCost(72000, 1.22, c, s, 'space'), Knowledge: expCost(28000, 1.22, c, s, 'space'), Oil: expCost(3200, 1.22, c, s, 'space'), Alloy: expCost(8000, 1.22, c, s, 'space') }; }
+      },
+      'space:propellant_depot': {
+        id: 'space:propellant_depot', section: 'space', key: 'propellant_depot', name: 'Propellant Depot', where: ui.homeSpace('Propellant Depot'),
+        raises: ['Oil', 'Helium_3'], reqs: { space_explore: 1 }, powerCost: 0,
+        capGain: (_s, r) => (r === 'Oil' ? 1250 : 1000),
+        cost: s => { const c = cnt(s, 'space', 'propellant_depot'); return { Money: expCost(55000, 1.35, c, s, 'space'), Aluminium: expCost(22000, 1.35, c, s, 'space'), Oil: expCost(5500, 1.35, c, s, 'space') }; }
+      },
+      'space:moon_base': {
+        id: 'space:moon_base', section: 'space', key: 'moon_base', name: 'Moon Base', where: ui.moon('Moon Base'),
+        raises: ['Iridium'], reqs: { space: 3 }, powerCost: 4,
+        capGain: () => 500,
+        cost: s => { const c = cnt(s, 'space', 'moon_base'); return { Money: expCost(22000, 1.32, c, s, 'space'), Cement: expCost(18000, 1.32, c, s, 'space'), Alloy: expCost(7800, 1.32, c, s, 'space'), Polymer: expCost(12500, 1.32, c, s, 'space') }; }
+      },
+      'space:helium_mine': {
+        id: 'space:helium_mine', section: 'space', key: 'helium_mine', name: 'Helium-3 Mine', where: ui.moon('Helium-3 Mine'),
+        raises: ['Helium_3'], reqs: { space: 3, luna: 1 }, powerCost: 0, supportReq: { section: 'space', id: 'moon_base', need: 1, label: 'Moon Support' },
+        capGain: () => 100,
+        cost: s => { const c = cnt(s, 'space', 'helium_mine'); return { Money: expCost(38000, 1.35, c, s, 'space'), Aluminium: expCost(9000, 1.35, c, s, 'space'), Steel: expCost(17500, 1.35, c, s, 'space') }; }
+      },
+      'space:observatory': {
+        id: 'space:observatory', section: 'space', key: 'observatory', name: 'Observatory', where: ui.moon('Observatory'),
+        raises: ['Knowledge'], reqs: { science: 9, luna: 1 }, powerCost: 0, supportReq: { section: 'space', id: 'moon_base', need: 1, label: 'Moon Support' },
+        capGain: () => 5000,
+        cost: s => { const c = cnt(s, 'space', 'observatory'); return { Money: expCost(200000, 1.28, c, s, 'space'), Knowledge: expCost(69000, 1.28, c, s, 'space'), Stone: expCost(125000, 1.28, c, s, 'space'), Iron: expCost(65000, 1.28, c, s, 'space'), Iridium: expCost(1250, 1.28, c, s, 'space') }; }
+      },
+      'space:spaceport': {
+        id: 'space:spaceport', section: 'space', key: 'spaceport', name: 'Spaceport', where: ui.red('Spaceport'),
+        raises: [], reqs: { space: 4 }, powerCost: 5,
+        capGain: () => 0,
+        cost: s => { const c = cnt(s, 'space', 'spaceport'); return { Money: expCost(47500, 1.32, c, s, 'space'), Iridium: expCost(1750, 1.32, c, s, 'space'), Mythril: expCost(25, 1.32, c, s, 'space'), Titanium: expCost(22500, 1.32, c, s, 'space') }; }
+      },
+      'space:garage': {
+        id: 'space:garage', section: 'space', key: 'garage', name: 'Garage', where: ui.red('Garage'),
+        raises: ['Copper', 'Iron', 'Cement', 'Steel', 'Titanium', 'Alloy', 'Nano_Tube', 'Neutronium'], reqs: { mars: 1 }, powerCost: 0,
+        capGain: (_s, r) => ({ Copper: 6500, Iron: 5500, Cement: 6000, Steel: 4500, Titanium: 3500, Alloy: 2500, Nano_Tube: 25000, Neutronium: 125 }[r] || 0),
+        cost: s => { const c = cnt(s, 'space', 'garage'); return { Money: expCost(75000, 1.28, c, s, 'space'), Iron: expCost(12000, 1.28, c, s, 'space'), Brick: expCost(3000, 1.28, c, s, 'space'), Sheet_Metal: expCost(1500, 1.28, c, s, 'space') }; }
+      },
+      'space:exotic_lab': {
+        id: 'space:exotic_lab', section: 'space', key: 'exotic_lab', name: 'Exotic Materials Lab', where: ui.red('Exotic Materials Lab'),
+        raises: ['Knowledge', 'Elerium'], reqs: { mars: 5 }, powerCost: 0, supportReq: { section: 'space', id: 'spaceport', need: 1, label: 'Red Support' },
+        capGain: (_s, r) => (r === 'Knowledge' ? 500 : 10),
+        cost: s => { const c = cnt(s, 'space', 'exotic_lab'); return { Money: expCost(750000, 1.28, c, s, 'space'), Steel: expCost(100000, 1.28, c, s, 'space'), Mythril: expCost(1000, 1.28, c, s, 'space'), Elerium: Math.max(0, expCost(20, 1.28, c, s, 'space', 4)) }; }
+      },
+      'space:gas_storage': {
+        id: 'space:gas_storage', section: 'space', key: 'gas_storage', name: 'Fuel Depot (Gas Giant)', where: ui.gas('Fuel Depot'),
+        raises: ['Oil', 'Helium_3', 'Uranium'], reqs: { gas_giant: 1 }, powerCost: 0,
+        capGain: (_s, r) => (r === 'Oil' ? 3500 : r === 'Helium_3' ? 2500 : 1000),
+        cost: s => { const c = cnt(s, 'space', 'gas_storage'); return { Money: expCost(125000, 1.32, c, s, 'space'), Iridium: expCost(3000, 1.32, c, s, 'space'), Sheet_Metal: expCost(2000, 1.32, c, s, 'space'), Helium_3: expCost(1000, 1.32, c, s, 'space') }; }
+      },
+      'space:outpost': {
+        id: 'space:outpost', section: 'space', key: 'outpost', name: 'Mining Outpost', where: ui.gasMoon('Mining Outpost'),
+        raises: ['Neutronium'], reqs: { gas_moon: 1 }, powerCost: 3,
+        capGain: () => 500,
+        cost: s => { const c = cnt(s, 'space', 'outpost'); return { Money: expCost(666000, 1.3, c, s, 'space'), Titanium: expCost(18000, 1.3, c, s, 'space'), Iridium: expCost(2500, 1.3, c, s, 'space'), Helium_3: expCost(6000, 1.3, c, s, 'space'), Mythril: expCost(300, 1.3, c, s, 'space') }; }
+      },
+      'space:space_station': {
+        id: 'space:space_station', section: 'space', key: 'space_station', name: 'Space Station', where: ui.belt('Space Station'),
+        raises: ['Elerium'], reqs: { asteroid: 2 }, powerCost: 3,
+        capGain: s => (tl(s, 'asteroid') >= 5 ? 5 : 0),
+        cost: s => { const c = cnt(s, 'space', 'space_station'); return { Money: expCost(250000, 1.3, c, s, 'space'), Iron: expCost(85000, 1.3, c, s, 'space'), Polymer: expCost(18000, 1.3, c, s, 'space'), Iridium: expCost(2800, 1.28, c, s, 'space'), Helium_3: expCost(2000, 1.3, c, s, 'space'), Mythril: expCost(75, 1.25, c, s, 'space') }; }
+      },
+      'space:elerium_contain': {
+        id: 'space:elerium_contain', section: 'space', key: 'elerium_contain', name: 'Elerium Storage', where: ui.dwarf('Elerium Storage'),
+        raises: ['Elerium'], reqs: { dwarf: 1 }, powerCost: 6,
+        capGain: () => 100,
+        cost: s => { const c = cnt(s, 'space', 'elerium_contain'); return { Money: expCost(800000, 1.28, c, s, 'space'), Cement: expCost(120000, 1.28, c, s, 'space'), Iridium: expCost(50000, 1.28, c, s, 'space'), Neutronium: expCost(250, 1.28, c, s, 'space') }; }
+      },
+      'space:star_dock': {
+        id: 'space:star_dock', section: 'space', key: 'star_dock', name: 'Space Dock', where: ui.gas('Space Dock'),
+        raises: [], reqs: { genesis: 3 }, powerCost: 0, maxCount: 1,
+        capGain: () => 0,
+        cost: () => ({ Money: 1500000, Steel: 500000, Helium_3: 10000, Nano_Tube: 250000, Mythril: 10000 })
+      },
+      'tech:genesis_ship': {
+        id: 'tech:genesis_ship', section: 'tech', key: 'genesis_ship', name: 'Genesis Ship', where: ui.research('Genesis Ship'),
+        raises: [], reqs: { genesis: 4 }, powerCost: 0, doneCheck: s => tl(s, 'genesis') >= 5,
+        capGain: () => 0,
+        cost: () => ({ Knowledge: 425000 })
+      },
+      'tech:nano_tubes': {
+        id: 'tech:nano_tubes', section: 'tech', key: 'nano_tubes', name: 'Nano Tubes', where: ui.research('Nano Tubes'),
+        raises: [], reqs: { high_tech: 10 }, powerCost: 0, doneCheck: s => tl(s, 'nano') >= 1,
+        capGain: () => 0,
+        cost: () => ({ Knowledge: 375000, Coal: 100000, Neutronium: 1000 })
+      }
+    };
+  }
+
+  function resolveAction(actionId, save, catalog, visited = new Set(), depth = 0) {
+    const entry = catalog[actionId];
+    if (!entry) return { id: actionId, status: 'unknown', tier: 4, chain: [] };
+    if (visited.has(actionId) || depth > MAX_RECURSION_DEPTH) {
+      return { id: actionId, name: entry.name, status: 'circular', tier: 4, chain: [] };
+    }
+    if (entry.doneCheck && entry.doneCheck(save)) return { id: actionId, name: entry.name, status: 'done', tier: 0, chain: [] };
+    if (entry.maxCount && Number(save[entry.section]?.[entry.key]?.count || 0) >= entry.maxCount) {
+      return { id: actionId, name: entry.name, status: 'done', tier: 0, chain: [] };
+    }
+    if (entry.notTraits && entry.notTraits.some(t => Boolean(save.race?.[t]))) {
+      return { id: actionId, name: entry.name, status: 'locked', tier: 4, chain: [] };
+    }
+    for (const [k, need] of Object.entries(entry.reqs || {})) {
+      if (techLevel(save, k) < need) {
+        return { id: actionId, name: entry.name, where: entry.where, status: 'locked', tier: 4, reason: `Requires ${k} >= ${need}`, chain: [] };
+      }
+    }
+
+    const nextVisited = new Set(visited);
+    nextVisited.add(actionId);
+    const costs = entry.cost(save);
+    const capBlockers = [];
+    const shortages = [];
+    let maxWaitSec = 0;
+
+    for (const [resId, qty] of Object.entries(costs)) {
+      if (!qty || qty <= 0) continue;
+      const r = resInfo(save, resId);
+      if (r.max > 0 && qty > r.max) {
+        capBlockers.push({ resId, cost: qty, max: r.max, deficit: qty - r.max });
+      } else if (r.amount < qty) {
+        const waitSec = r.diff > 0 ? Math.ceil((qty - r.amount) / r.diff) : Infinity;
+        if (waitSec > maxWaitSec) maxWaitSec = waitSec;
+        shortages.push({ resId, deficit: qty - r.amount, waitSec });
+      }
+    }
+
+    const powerMW = Number(save.city?.power || 0);
+    const powerBlocked = entry.powerCost > 0 && powerMW < entry.powerCost;
+    let supportBlocked = false;
+    if (entry.supportReq) {
+      const prov = save[entry.supportReq.section]?.[entry.supportReq.id];
+      const free = (prov && Number(prov.on || 0) > 0) ? Math.max(0, Number(prov.s_max || 0) - Number(prov.support || 0)) : 0;
+      supportBlocked = free < entry.supportReq.need;
+    }
+
+    if (capBlockers.length > 0) {
+      const unblockers = [];
+      for (const blk of capBlockers) {
+        const cands = Object.values(catalog)
+          .filter(c => c.id !== actionId && c.raises.includes(blk.resId) && c.capGain(save, blk.resId) > 0)
+          .map(c => ({ cand: c, gain: c.capGain(save, blk.resId), res: resolveAction(c.id, save, catalog, nextVisited, depth + 1) }))
+          .filter(x => x.res.status !== 'circular' && x.res.status !== 'locked' && x.res.status !== 'done');
+        const rOrd = { ready: 0, farmable: 1, power_blocked: 2, support_blocked: 2, cap_blocked: 3 };
+        cands.sort((a, b) => ((rOrd[a.res.status] ?? 9) - (rOrd[b.res.status] ?? 9)) || ((a.res.maxWaitSec || 0) - (b.res.maxWaitSec || 0)) || (b.gain - a.gain));
+        if (cands[0]) unblockers.push({ forResource: blk.resId, deficit: blk.deficit, best: cands[0].res, gain: cands[0].gain });
+      }
+      const chain = [];
+      unblockers.forEach(u => { if (u.best.chain) chain.push(...u.best.chain); chain.push(u.best); });
+      return {
+        id: actionId, name: entry.name, where: entry.where, status: 'cap_blocked', tier: 3,
+        capBlockers, unblockers, chain,
+        reason: `Cap-blocked: ${capBlockers.map(b => `${b.resId} cost ${fmt(b.cost)} > max ${fmt(b.max)}`).join(', ')}`
+      };
+    }
+    if (powerBlocked) return { id: actionId, name: entry.name, where: entry.where, status: 'power_blocked', tier: 2, chain: [], reason: `Needs ${entry.powerCost} MW (have ${fmt(powerMW)} MW)` };
+    if (supportBlocked) return { id: actionId, name: entry.name, where: entry.where, status: 'support_blocked', tier: 2, chain: [], reason: `Needs ${entry.supportReq.need} ${entry.supportReq.label}` };
+    if (shortages.length > 0) return { id: actionId, name: entry.name, where: entry.where, status: 'farmable', tier: 2, shortages, maxWaitSec, chain: [], reason: `Within cap; waiting on ${shortages.map(s => `${s.resId} (${fmt(s.deficit)} short)`).join(', ')}` };
+    return { id: actionId, name: entry.name, where: entry.where, status: 'ready', tier: 1, maxWaitSec: 0, chain: [], reason: 'Immediately buildable (cost ≤ cap & funds ready)' };
+  }
+
+  // Transient Negative vs Real Bottleneck Classifier
+  function classifyNegativeRate(id, res, save) {
+    if (res.diff >= 0) return { severity: 'ok', tags: [], timeToEmptySec: Infinity, ratio: res.max > 0 ? res.amount / res.max : 1 };
+    const ratio = res.max > 0 ? res.amount / res.max : 1;
+    const tte = res.amount / Math.abs(res.diff);
+    const season = Number(save.city?.calendar?.season ?? -1);
+    const weather = Number(save.city?.calendar?.weather ?? -1);
+    const powerMW = Number(save.city?.power ?? 0);
+    const tags = [];
+    const isSeasonalFood = id === 'Food' && (season === 3 || weather === 0);
+    if (isSeasonalFood) tags.push('seasonal dip');
+    if (res.trade < 0) tags.push(`export route ${res.trade}`);
+    if (powerMW < 0) tags.push('power shortage');
+    let severity = 'critical';
+    if (isSeasonalFood && tte >= 30) {
+      severity = 'transient';
+    } else if (res.amount > 0 && ratio >= 0.20 && tte >= 60) {
+      severity = 'transient';
+    }
+    return { severity, tags, timeToEmptySec: tte, ratio };
+  }
+
+  // Two-Save Snapshot Diff Helper
+  function diffSaveSnapshots(s1, s2, catalog) {
+    const deltaDays = Number(s2.stats?.days || 0) - Number(s1.stats?.days || 0);
+    const stalled = [];
+    const recoveredDips = [];
+    const capIncreases = [];
+    const allRes = new Set([...Object.keys(s1.resource || {}), ...Object.keys(s2.resource || {})]);
+    for (const id of allRes) {
+      const r1 = s1.resource?.[id];
+      const r2 = s2.resource?.[id];
+      if (!r2 || !r2.display) continue;
+      if (id === s2.race?.species || id === 'Crates' || id === 'Containers' || id === 'Genes' || id === 'Horseshoe') continue;
+      const a1 = Number(r1?.amount || 0), a2 = Number(r2?.amount || 0);
+      const m1 = Number(r1?.max ?? -1), m2 = Number(r2?.max ?? -1);
+      const d1 = Number(r1?.diff || 0), d2 = Number(r2?.diff || 0);
+      if (m1 > 0 && m2 > m1) capIncreases.push({ id, from: m1, to: m2, delta: m2 - m1 });
+      if ((d1 <= 0 && d2 <= 0) || (m2 > 0 && a2 < m2 * 0.95 && a2 <= a1 && d2 <= 0)) {
+        stalled.push({ id, a1, a2, d1, d2 });
+      } else if (d1 < 0 && (d2 > 0 || a2 > a1)) {
+        recoveredDips.push({ id, a1, a2, d1, d2 });
+      }
+    }
+    const built = [];
+    for (const sec of ['city', 'space']) {
+      for (const [k, obj] of Object.entries(s2[sec] || {})) {
+        const diff = Number(obj?.count || 0) - Number(s1[sec]?.[k]?.count || 0);
+        if (diff > 0) {
+          const cat = catalog[`${sec}:${k}`];
+          built.push({ id: `${sec}:${k}`, name: cat ? cat.name : k, delta: diff, raises: cat ? cat.raises : [] });
+        }
+      }
+    }
+    const techsGained = [];
+    for (const [k, v2] of Object.entries(s2.tech || {})) {
+      const v1 = Number(s1.tech?.[k] || 0);
+      if (Number(v2) > v1) techsGained.push({ key: k, from: v1, to: Number(v2) });
+    }
+    return { deltaDays, stalled, recoveredDips, capIncreases, built, techsGained };
+  }
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -393,12 +715,14 @@
   }
 
   // --- Ground-Truth Bioseed Analyzer ---
-  function analyzeSave(save, vollchSettings) {
+  function analyzeSave(save, vollchSettings, prevSave) {
     const race = save.race || {};
     const speciesId = race.species || 'unknown';
     const genus = SPECIES_GENUS[speciesId] || 'unknown';
     const planets = getPlanetNames(speciesId);
     const ui = makePaths(planets);
+    const resolverCatalog = buildResolverCatalog(ui);
+    const snapshotDiff = prevSave ? diffSaveSnapshots(prevSave, save, resolverCatalog) : null;
     const universe = race.universe || 'standard';
     const activeChallenges = Object.keys(CHALLENGE_LABELS).filter(k => Boolean(race[k]));
     const noCraft = Boolean(race.no_craft);
@@ -524,14 +848,14 @@
     ];
     const vollchTips = [];
 
-    function addBottleneck(severity, title, desc, where, idTag, meta) {
-      bottlenecks.push({ severity, title, desc, where: where || '', idTag: idTag || '', meta: meta || '' });
+    function addBottleneck(severity, title, desc, where, idTag, meta, tier, chain) {
+      bottlenecks.push({ severity, title, desc, where: where || '', idTag: idTag || '', meta: meta || '', tier: tier || 0, chain: chain || '' });
     }
-    function addFix(severity, title, desc, where, idTag) {
-      immediateFixes.push({ severity, title, desc, where: where || '', idTag: idTag || '' });
+    function addFix(severity, title, desc, where, idTag, tier, chain) {
+      immediateFixes.push({ severity, title, desc, where: where || '', idTag: idTag || '', tier: tier || 0, chain: chain || '' });
     }
-    function addStageItem(stageNum, severity, title, desc, where, idTag, meta) {
-      stages[stageNum - 1].items.push({ severity, title, desc, where: where || '', idTag: idTag || '', meta: meta || '' });
+    function addStageItem(stageNum, severity, title, desc, where, idTag, meta, tier, chain) {
+      stages[stageNum - 1].items.push({ severity, title, desc, where: where || '', idTag: idTag || '', meta: meta || '', tier: tier || 0, chain: chain || '' });
     }
     function addVollchTip(severity, key, title, desc) {
       vollchTips.push({ severity, key, title, desc });
@@ -556,35 +880,28 @@
       addBottleneck('ok', `Power Surplus (+${fmt(powerMW)} MW)`, 'Healthy energy headroom for Space expansion.', ui.hell('Geothermal Plant'), 'space-geothermal', `Geo ${geothermal.on}/${geothermal.count} · Swarm ${swarmSat.count}/${swarmControl.s_max} · E-Reactor ${eReactor.on}/${eReactor.count}`);
     }
 
-    // Input Starvation Chains (negative diff or critically dry while active)
-    if (alloy.display && alloy.diff < 0) {
-      const msg = `Alloy is ${fmtRate(alloy.diff)} (${fmt(alloy.amount)} stored), stalling Mythril crafting, Moon/Red buildings, and Space Probes.`;
-      addBottleneck('critical', `Alloy Deficit (${fmtRate(alloy.diff)})`, msg, ui.factory('Alloy'), 'city-factory', `Alloy factories: ${facAlloy}/${facOn}`);
-      addFix('critical', `Fix Alloy Deficit (${fmtRate(alloy.diff)})`, `${msg} Shift factories from Polymer → Alloy (and verify Copper/Aluminium are positive).`, ui.factory('Alloy'), 'city-factory');
-      addStageItem(1, 'critical', 'Factory → Alloy', msg, ui.factory('Alloy'), 'city-factory', `Current: ${facAlloy} Alloy · ${facPolymer} Polymer`);
-    }
-    if (neutronium.display && neutronium.diff < 0) {
-      const msg = `Neutronium is ${fmtRate(neutronium.diff)} (${fmt(neutronium.amount)} stored), stalling Nano Tube production and 100 Bioseeder Ship segments.`;
-      addBottleneck('critical', `Neutronium Deficit (${fmtRate(neutronium.diff)})`, msg, ui.gasMoon('Mining Outpost'), 'space-outpost', `Outposts: ${outpost.on}/${outpost.count} · Drones: ${drone.count}`);
-      addFix('critical', `Fix Neutronium Deficit (${fmtRate(neutronium.diff)})`, `${msg} Build Mining Outpost or Mining Drone on ${planets.gas_moon} (Gas Moon).`, ui.gasMoon('Mining Outpost'), 'space-outpost');
-      addStageItem(1, 'critical', 'Mining Outpost / Mining Drone', msg, ui.gasMoon('Mining Outpost'), 'space-outpost', `Outposts: ${outpost.on}/${outpost.count} · Drones: ${drone.count}`);
-    }
-    if (coal.display && coal.diff < 0 && nanoUnlocked) {
-      const msg = `Coal is ${fmtRate(coal.diff)} (${fmt(coal.amount)} stored), starving Nano Tube factories.`;
-      addBottleneck('warning', `Coal Deficit (${fmtRate(coal.diff)})`, msg, ui.city('Coal Mine'), 'city-coal_mine', `Coal: ${fmt(coal.amount)}/${fmt(coal.max)}`);
-      addFix('warning', `Fix Coal Deficit (${fmtRate(coal.diff)})`, msg, ui.city('Coal Mine'), 'city-coal_mine');
-    }
-    if (helium.display && helium.diff < 0) {
-      const msg = `Helium-3 is ${fmtRate(helium.diff)} (${fmt(helium.amount)} stored), threatening Spaceport, Space Station, Geothermal Plant, and Prep Ship fuel.`;
-      addBottleneck('critical', `Helium-3 Deficit (${fmtRate(helium.diff)})`, msg, ui.gas('Helium-3 Collector'), 'space-gas_mining', `He-3: ${fmt(helium.amount)}/${fmt(helium.max)}`);
-      addFix('critical', `Fix Helium-3 Deficit (${fmtRate(helium.diff)})`, msg, ui.gas('Helium-3 Collector'), 'space-gas_mining');
-      addStageItem(1, 'critical', 'Helium-3 Collector', msg, ui.gas('Helium-3 Collector'), 'space-gas_mining');
-    }
-    if (oil.display && oil.diff < 0) {
-      const msg = `Oil is ${fmtRate(oil.diff)} (${fmt(oil.amount)} stored), threatening Moon Bases and Mining Outposts (Neutronium).`;
-      addBottleneck('warning', `Oil Deficit (${fmtRate(oil.diff)})`, msg, ui.gasMoon('Oil Extractor'), 'space-oil_extractor', `Oil: ${fmt(oil.amount)}/${fmt(oil.max)}`);
-      addFix('warning', `Fix Oil Deficit (${fmtRate(oil.diff)})`, msg, ui.gasMoon('Oil Extractor'), 'space-oil_extractor');
-    }
+    // Input Starvation Chains — distinguish Transient vs Critical (<20% cap or <60s TTE)
+    const deficitChecks = [
+      { id: 'Alloy', res: alloy, msg: `Alloy is ${fmtRate(alloy.diff)} (${fmt(alloy.amount)} stored), stalling Mythril crafting, Moon/Red buildings, and Space Probes.`, fixTitle: `Fix Alloy Deficit (${fmtRate(alloy.diff)})`, bnTitle: `Alloy Deficit (${fmtRate(alloy.diff)})`, where: ui.factory('Alloy'), idTag: 'city-factory', meta: `Alloy factories: ${facAlloy}/${facOn}`, stageTitle: 'Factory → Alloy' },
+      { id: 'Neutronium', res: neutronium, msg: `Neutronium is ${fmtRate(neutronium.diff)} (${fmt(neutronium.amount)} stored), stalling Nano Tube production and 100 Bioseeder Ship segments.`, fixTitle: `Fix Neutronium Deficit (${fmtRate(neutronium.diff)})`, bnTitle: `Neutronium Deficit (${fmtRate(neutronium.diff)})`, where: ui.gasMoon('Mining Outpost'), idTag: 'space-outpost', meta: `Outposts: ${outpost.on}/${outpost.count} · Drones: ${drone.count}`, stageTitle: 'Mining Outpost / Mining Drone' },
+      { id: 'Coal', res: coal, skip: !nanoUnlocked, msg: `Coal is ${fmtRate(coal.diff)} (${fmt(coal.amount)} stored), starving Nano Tube factories.`, fixTitle: `Fix Coal Deficit (${fmtRate(coal.diff)})`, bnTitle: `Coal Deficit (${fmtRate(coal.diff)})`, where: ui.city('Coal Mine'), idTag: 'city-coal_mine', meta: `Coal: ${fmt(coal.amount)}/${fmt(coal.max)}`, stageTitle: null },
+      { id: 'Helium_3', res: helium, msg: `Helium-3 is ${fmtRate(helium.diff)} (${fmt(helium.amount)} stored), threatening Spaceport, Space Station, Geothermal Plant, and Prep Ship fuel.`, fixTitle: `Fix Helium-3 Deficit (${fmtRate(helium.diff)})`, bnTitle: `Helium-3 Deficit (${fmtRate(helium.diff)})`, where: ui.gas('Helium-3 Collector'), idTag: 'space-gas_mining', meta: `He-3: ${fmt(helium.amount)}/${fmt(helium.max)}`, stageTitle: 'Helium-3 Collector' },
+      { id: 'Oil', res: oil, msg: `Oil is ${fmtRate(oil.diff)} (${fmt(oil.amount)} stored), threatening Moon Bases and Mining Outposts (Neutronium).`, fixTitle: `Fix Oil Deficit (${fmtRate(oil.diff)})`, bnTitle: `Oil Deficit (${fmtRate(oil.diff)})`, where: ui.gasMoon('Oil Extractor'), idTag: 'space-oil_extractor', meta: `Oil: ${fmt(oil.amount)}/${fmt(oil.max)}`, stageTitle: null }
+    ];
+    deficitChecks.forEach(dc => {
+      if (dc.skip || !dc.res.display || dc.res.diff >= 0) return;
+      const cls = classifyNegativeRate(dc.id, dc.res, save);
+      const tteLabel = Number.isFinite(cls.timeToEmptySec) ? `${Math.round(cls.timeToEmptySec)}s to empty` : '';
+      const pctLabel = dc.res.max > 0 ? `${Math.round(cls.ratio * 100)}% full` : '';
+      const extraMeta = [dc.meta, pctLabel, tteLabel, ...cls.tags].filter(Boolean).join(' · ');
+      if (cls.severity === 'critical') {
+        addBottleneck('critical', dc.bnTitle, dc.msg, dc.where, dc.idTag, extraMeta);
+        addFix('critical', dc.fixTitle, `${dc.msg} (${[pctLabel, tteLabel, ...cls.tags].filter(Boolean).join(', ')})`, dc.where, dc.idTag);
+        if (dc.stageTitle) addStageItem(1, 'critical', dc.stageTitle, dc.msg, dc.where, dc.idTag, extraMeta);
+      } else {
+        addBottleneck('transient', `Transient Dip: ${dc.bnTitle}`, `${dc.msg} Buffered for now (${[pctLabel, tteLabel, ...cls.tags].filter(Boolean).join(', ')}) — watch, do not panic.`, dc.where, dc.idTag, extraMeta);
+      }
+    });
 
     // Foundry Crafters (No Manual Crafting)
     if (noCraft) {
@@ -683,14 +1000,27 @@
       addStageItem(2, 'critical', 'Spaceport', `0 built on ${planets.red} (Red Planet). Mandatory to unlock Colonists, Living Quarters, Fabrication, and Garage.`, ui.red('Spaceport'), 'space-spaceport', '5 MW + 1.25 He-3/s + 25 Food/s');
     }
 
-    // Knowledge Cap -> 425K
+    // Knowledge Cap -> 425K (Recursive Feasibility-Checked!)
     const knowGap = Math.max(0, TARGET_KNOWLEDGE_CAP - knowledge.max);
     if (genesisStage >= 5 || knowledge.max >= TARGET_KNOWLEDGE_CAP) {
       addBottleneck('ok', 'Knowledge Cap ≥ 425K Target', `Current cap ${fmt(knowledge.max)} covers Genesis Ship (425K).${missingTechs.length ? ` ${missingTechs.length} Bioseed tech(s) still remain (${fmt(remainingTechKnowledge)} total Knowledge).` : ' All core Bioseed techs researched.'}`, ui.research('Genesis Ship'), 'tech-genesis_ship', `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count} · Obs ${observatory.count}`);
     } else {
       const sev = knowGap > 50000 ? 'critical' : 'warning';
-      addBottleneck(sev, `Knowledge Cap Short by ${fmt(knowGap)}`, `Genesis Ship tech needs 425K Knowledge cap (current: ${fmt(knowledge.max)}, ${Math.round(knowledge.max / TARGET_KNOWLEDGE_CAP * 100)}%). Best gains: Observatory (+5K each), Wardenclyffe (Supercollider/Satellite scaled), and Satellite (+750 each & +4% to all Wardenclyffes).`, ui.moon('Observatory'), 'space-observatory', `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count} · Obs ${observatory.count}`);
-      addStageItem(2, sev, `Raise Knowledge Cap (+${fmt(knowGap)} needed)`, `Build Observatory (+5K each on Moon), Satellite (+750 & +4% to all ${wardenclyffe.count} Wardenclyffes), or Wardenclyffe.`, ui.moon('Observatory'), 'space-observatory', `Current ${fmt(knowledge.max)} / 425K`);
+      const obsCheck = resolveAction('space:observatory', save, resolverCatalog);
+      if (obsCheck.status === 'cap_blocked' && obsCheck.chain.length > 0) {
+        const unblk = obsCheck.chain.find(s => s.status === 'ready' || s.status === 'farmable') || obsCheck.chain[0];
+        const chainStr = [...obsCheck.chain.map(s => s.name), 'Observatory'].join(' → ');
+        addBottleneck(sev, `Knowledge Cap Short by ${fmt(knowGap)} (Observatory Cap-Blocked!)`, `Observatory's own Knowledge cost exceeds your ${fmt(knowledge.max)} cap (${obsCheck.reason}). Build ${unblk.name} first (${unblk.reason}).`, unblk.where, unblk.id.replace(':', '-'), `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count} · Obs ${observatory.count}`, unblk.tier, `Unblocker chain: ${chainStr}`);
+        addStageItem(2, sev, `${unblk.name} (Unblocks Observatory)`, `Do NOT wait for Observatory yet — ${obsCheck.reason}. Build ${unblk.name} first to raise Knowledge cap.`, unblk.where, unblk.id.replace(':', '-'), `Current ${fmt(knowledge.max)} / 425K`, unblk.tier, `Unblocker chain: ${chainStr}`);
+      } else if (obsCheck.status === 'ready' || obsCheck.status === 'farmable') {
+        addBottleneck(sev, `Knowledge Cap Short by ${fmt(knowGap)}`, `Genesis Ship tech needs 425K Knowledge cap (current: ${fmt(knowledge.max)}). Observatory is within cap (${obsCheck.reason}).`, ui.moon('Observatory'), 'space-observatory', `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count} · Obs ${observatory.count}`, obsCheck.tier);
+        addStageItem(2, sev, `Observatory (+5K Knowledge Cap)`, `${obsCheck.reason}. Needed to close ${fmt(knowGap)} gap to 425K.`, ui.moon('Observatory'), 'space-observatory', `Current ${fmt(knowledge.max)} / 425K`, obsCheck.tier);
+      } else {
+        const uniCheck = resolveAction('city:university', save, resolverCatalog);
+        const alt = (uniCheck.status === 'ready' || uniCheck.status === 'farmable') ? uniCheck : resolveAction('city:library', save, resolverCatalog);
+        addBottleneck(sev, `Knowledge Cap Short by ${fmt(knowGap)}`, `Observatory unavailable (${obsCheck.reason}). Recommended feasible cap-raiser: ${alt.name} (${alt.reason}).`, alt.where || ui.city('University'), (alt.id || 'city:university').replace(':', '-'), `Uni ${university.count} · Lib ${library.count} · WC ${wardenclyffe.count} · Sat ${satellite.count}`, alt.tier);
+        addStageItem(2, sev, `${alt.name} (Raise Knowledge Cap)`, `${alt.reason}. Closes gap toward 425K.`, alt.where || ui.city('University'), (alt.id || 'city:university').replace(':', '-'), `Current ${fmt(knowledge.max)} / 425K`, alt.tier);
+      }
     }
 
     // Elerium Cap & Dwarf Planet
@@ -836,10 +1166,10 @@
 
     void storageYard;
 
-    // Sort bottlenecks: Critical → Warning → OK
-    const sevOrder = { critical: 0, warning: 1, ok: 2 };
-    bottlenecks.sort((a, b) => sevOrder[a.severity] - sevOrder[b.severity]);
-    stages.forEach(st => st.items.sort((a, b) => sevOrder[a.severity] - sevOrder[b.severity]));
+    // Sort bottlenecks: Critical → Warning → Transient → OK, and include tier when sorting roadmap
+    const sevOrder = { critical: 0, warning: 1, transient: 2, ok: 3 };
+    bottlenecks.sort((a, b) => (sevOrder[a.severity] ?? 9) - (sevOrder[b.severity] ?? 9));
+    stages.forEach(st => st.items.sort((a, b) => (sevOrder[a.severity] ?? 9) - (sevOrder[b.severity] ?? 9) || ((a.tier || 9) - (b.tier || 9))));
 
     // --- Vollch Automation Tip Panel ---
     if (vollchSettings) {
@@ -918,7 +1248,8 @@
       resources: RESOURCE_META.map(meta => ({ ...meta, ...resInfo(save, meta.id) })),
       missingTechs,
       remainingTechKnowledge,
-      powerMW
+      powerMW,
+      snapshotDiff
     };
   }
 
@@ -933,14 +1264,24 @@
     return `<span class="et-id-tag" title="Internal ID / Vollch key">${escapeHtml(idTag)}</span>`;
   }
 
+  function renderTierBadge(tier) {
+    if (!tier || tier > 3) return '';
+    const labels = { 1: 'Tier 1 · Ready Now', 2: 'Tier 2 · Farmable', 3: 'Tier 3 · Cap-Blocked' };
+    return `<span class="et-tier-badge tier-${tier}">${labels[tier]}</span>`;
+  }
+
   function renderItemCard(item) {
     return `
       <li class="et-list-item sev-${item.severity}">
         <div class="et-item-top">
           <span class="et-item-title">${escapeHtml(item.title)} ${renderIdTag(item.idTag)}</span>
-          <span class="et-sev-badge ${item.severity}">${escapeHtml(item.severity)}</span>
+          <span class="et-badge-group">
+            ${renderTierBadge(item.tier)}
+            <span class="et-sev-badge ${item.severity}">${escapeHtml(item.severity)}</span>
+          </span>
         </div>
         ${renderBreadcrumb(item.where)}
+        ${item.chain ? `<div class="et-chain-note">${escapeHtml(item.chain)}</div>` : ''}
         <div class="et-item-desc">${escapeHtml(item.desc)}</div>
         ${item.meta ? `<div class="et-item-meta">${escapeHtml(item.meta)}</div>` : ''}
       </li>
@@ -1037,6 +1378,38 @@
 
     document.getElementById('etBottlenecks').innerHTML = result.bottlenecks.map(renderItemCard).join('');
 
+    const diffPanel = document.getElementById('etDiffPanel');
+    const diffBody = document.getElementById('etDiffBody');
+    if (diffPanel && diffBody) {
+      if (result.snapshotDiff) {
+        const d = result.snapshotDiff;
+        diffPanel.style.display = 'block';
+        diffBody.innerHTML = `
+          <div class="et-item-meta">Elapsed: <strong>Δ${d.deltaDays.toLocaleString()} days</strong></div>
+          <div class="et-diff-grid">
+            <div class="et-diff-box">
+              <strong>Stalled Resources (Real)</strong>
+              ${d.stalled.length ? d.stalled.map(r => escapeHtml(r.id)).join(', ') : 'None'}
+            </div>
+            <div class="et-diff-box">
+              <strong>Recovered Dips (Transient)</strong>
+              ${d.recoveredDips.length ? d.recoveredDips.map(r => escapeHtml(r.id)).join(', ') : 'None'}
+            </div>
+            <div class="et-diff-box">
+              <strong>Cap Increases</strong>
+              ${d.capIncreases.length ? d.capIncreases.map(c => `${escapeHtml(c.id)} (+${fmt(c.delta)})`).join(', ') : 'None'}
+            </div>
+            <div class="et-diff-box">
+              <strong>Built / Researched</strong>
+              ${(d.built.length || d.techsGained.length) ? [...d.built.map(b => `${escapeHtml(b.name)} (+${b.delta})`), ...d.techsGained.map(t => `${escapeHtml(t.key)} (${t.from}→${t.to})`)].join(', ') : 'None'}
+            </div>
+          </div>
+        `;
+      } else {
+        diffPanel.style.display = 'none';
+      }
+    }
+
     document.getElementById('etResourcesBody').innerHTML = result.resources.map(r => {
       const rateCls = r.diff < 0 ? 'et-res-negative' : (r.diff > 0 ? 'et-res-positive' : 'et-res-muted');
       const statusText = !r.display ? 'Locked' : (r.max > 0 && r.max < r.goal ? 'Cap < Goal' : (r.amount >= r.goal ? 'Ready' : 'Building'));
@@ -1120,7 +1493,7 @@
     try {
       const save = decodeSaveString(textarea ? textarea.value : '');
       state.save = save;
-      const analysis = analyzeSave(save, state.vollchSettings);
+      const analysis = analyzeSave(save, state.vollchSettings, state.prevSave);
       renderAnalysis(analysis);
       showStatus(`Decoded ${analysis.summary.species} (${analysis.summary.phase}, Day ${analysis.summary.days.toLocaleString()}) client-side.`, 'success');
     } catch (err) {
@@ -1153,9 +1526,27 @@
         }
         state.vollchSettings = parsed;
         if (label) label.textContent = `Loaded ${file.name} (${Object.keys(parsed).length} keys)`;
-        if (state.save) renderAnalysis(analyzeSave(state.save, state.vollchSettings));
+        if (state.save) renderAnalysis(analyzeSave(state.save, state.vollchSettings, state.prevSave));
       } catch (err) {
         state.vollchSettings = null;
+        if (label) label.textContent = `Error: ${err.message}`;
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function handlePrevSaveFile(file) {
+    if (!file) return;
+    const label = document.getElementById('etPrevStatus');
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = decodeSaveString(String(reader.result || ''));
+        state.prevSave = parsed;
+        if (label) label.textContent = `Loaded baseline ${file.name} (Day ${Number(parsed.stats?.days || 0).toLocaleString()})`;
+        if (state.save) renderAnalysis(analyzeSave(state.save, state.vollchSettings, state.prevSave));
+      } catch (err) {
+        state.prevSave = null;
         if (label) label.textContent = `Error: ${err.message}`;
       }
     };
@@ -1221,10 +1612,26 @@
           </label>
         </div>
 
+        <div class="et-vollch-upload">
+          <div>
+            <strong>Optional Two-Save Diff:</strong>
+            <span id="etPrevStatus"> Upload an earlier <code>.txt</code> save to compare stalled vs. transient dips and cap gains.</span>
+          </div>
+          <label class="btn-secondary" style="cursor: pointer;">
+            Load Earlier Save
+            <input id="etPrevSaveFile" type="file" accept=".txt,text/plain" style="display: none;">
+          </label>
+        </div>
+
         <div id="etStatusMsg" class="status-msg"></div>
 
         <div id="etResults" class="et-results">
           <div id="etSummary" class="et-panel"></div>
+
+          <div id="etDiffPanel" class="et-panel" style="display: none;">
+            <div class="section-title">Snapshot Comparison (Earlier Save → Current Save)</div>
+            <div id="etDiffBody"></div>
+          </div>
 
           <div class="et-panel">
             <div class="section-title">Bioseed Milestone Progress</div>
@@ -1282,6 +1689,7 @@
     const dropzone = document.getElementById('etDropzone');
     const saveFileInput = document.getElementById('etSaveFile');
     const vollchFileInput = document.getElementById('etVollchFile');
+    const prevSaveInput = document.getElementById('etPrevSaveFile');
 
     dropzone.addEventListener('click', () => saveFileInput.click());
     dropzone.addEventListener('keydown', e => {
@@ -1314,6 +1722,10 @@
       const file = e.target.files?.[0];
       if (file) handleVollchFile(file);
     });
+    prevSaveInput.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (file) handlePrevSaveFile(file);
+    });
 
     state.initialized = true;
   }
@@ -1323,7 +1735,8 @@
     analyze: runAnalyze,
     clear: clearAll,
     _decodeForTest: decodeSaveString,
-    _analyzeForTest: analyzeSave
+    _analyzeForTest: analyzeSave,
+    _resolveForTest: (id, save) => resolveAction(id, save, buildResolverCatalog(makePaths(getPlanetNames(save.race?.species))))
   };
 
   if (document.readyState === 'loading') {
